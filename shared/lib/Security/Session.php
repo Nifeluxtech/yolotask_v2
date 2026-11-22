@@ -7,12 +7,15 @@ use RuntimeException;
 
 final class Session
 {
+    /** How long a sign-in lasts: 3 days. */
+    public const LIFETIME = 259200;
+
     public static function authenticate(PDO $pdo, int $userId): void
     {
         if (session_status() !== PHP_SESSION_ACTIVE) throw new RuntimeException('Session is not active.');
         if (!session_regenerate_id(true)) throw new RuntimeException('Could not rotate the session ID.');
         $sessionHash = hash('sha256', session_id());
-        $expiresAt = gmdate('Y-m-d H:i:s', time() + 43200);
+        $expiresAt = gmdate('Y-m-d H:i:s', time() + self::LIFETIME);
         $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
         $ipHash = self::privacyHash((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
         $agentHash = self::privacyHash($ua);
