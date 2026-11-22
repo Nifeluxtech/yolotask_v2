@@ -25,8 +25,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $email = is_string($_POST['email'] ?? null) ? $_POST['email'] : '';
         $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
         try {
-            if (Auth::login(Database::connection(), $email, $password, $role)) yolotask_redirect('dashboard.php');
-            $error = 'Email or password is incorrect, or sign-in is temporarily paused after several attempts.';
+            $pdo = Database::connection();
+            if (\YoloTask\Security\RateLimiter::isBlocked($pdo, strtolower(trim($email)))) {
+                $error = 'Too many wrong tries. Sign-in is paused for 15 minutes. Wait, then try again, or use Forgot password to set a new one.';
+            } elseif (Auth::login($pdo, $email, $password, $role)) {
+                yolotask_redirect('dashboard.php');
+            } else {
+                $error = \YoloTask\Security\RateLimiter::isBlocked($pdo, strtolower(trim($email)))
+                    ? 'Too many wrong tries. Sign-in is paused for 15 minutes. Wait, then try again, or use Forgot password to set a new one.'
+                    : 'Email or password is incorrect. Check for extra spaces, or use Forgot password.';
+            }
         } catch (Throwable $e) {
             Logger::error('auth.login_failed', ['exception' => get_class($e)]);
             $error = 'Sign-in is temporarily unavailable. Try again later.';
