@@ -53,8 +53,17 @@ if (!defined('YOLOTASK_NO_SESSION') && session_status() !== PHP_SESSION_ACTIVE &
     ini_set('session.use_only_cookies', '1');
     ini_set('session.use_trans_sid', '0');
     $session = is_array($config['session'] ?? null) ? $config['session'] : [];
+    // Stay signed in for 3 days (matches Session::LIFETIME). Session files live in
+    // private runtime storage so cPanel's 24-minute system cleanup can't end them early.
+    $sessionDir = \YoloTask\Support\Storage::dir('sessions');
+    if ($sessionDir !== null && is_writable($sessionDir)) {
+        session_save_path($sessionDir);
+        ini_set('session.gc_probability', '1');
+        ini_set('session.gc_divisor', '1000');
+    }
+    ini_set('session.gc_maxlifetime', (string) \YoloTask\Security\Session::LIFETIME);
     session_set_cookie_params([
-        'lifetime' => 0,
+        'lifetime' => \YoloTask\Security\Session::LIFETIME,
         'path' => '/',
         'secure' => (bool) ($session['secure'] ?? (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')),
         'httponly' => (bool) ($session['httponly'] ?? true),
