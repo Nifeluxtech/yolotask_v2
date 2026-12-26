@@ -75,14 +75,39 @@ switch ($authMode) {
         };
 }
 
-$passwordFields = static function (string $label = 'Password') : string {
+// YOLOTASK 2027: which field an error is about, so it can be marked invalid (presentation only;
+// the messages themselves come unchanged from the routes).
+$errorLower = strtolower((string) $error);
+$invalid = [
+    'display_name' => $error !== null && str_contains($errorLower, 'name of'),
+    'email' => $error !== null && (str_contains($errorLower, 'email') || str_contains($errorLower, 'inbox')),
+    'password' => $error !== null && (str_contains($errorLower, 'password') && !str_contains($errorLower, 'forgot password')),
+    'code' => $error !== null && str_contains($errorLower, 'code'),
+];
+if ($authMode === 'login' && $error !== null && str_contains($errorLower, 'incorrect')) { $invalid['email'] = true; $invalid['password'] = true; }
+$aria = static fn (string $field): string => !empty($invalid[$field]) ? ' aria-invalid="true" aria-describedby="auth-error"' : '';
+$errorTitle = match ($authMode) {
+    'login' => 'We could not sign you in',
+    'register' => 'We could not create your account',
+    'forgot' => 'We could not send the link',
+    'reset' => 'We could not save your password',
+    'verify' => 'We could not confirm your email',
+    default => 'Something needs your attention',
+};
+$passwordFields = static function (string $label = 'Password') use ($aria): string {
     return '<div class="field">'
         . '<label class="label" for="password">' . h($label) . '</label>'
-        . '<input class="input" id="password" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="password-hint" required>'
+        . '<input class="input" id="password" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="password-hint" required' . str_replace(' aria-describedby="auth-error"', '', $aria('password')) . '>'
         . '<p class="input-hint" id="password-hint">At least 12 characters. Don\'t reuse a password from another site.</p>'
+        . '<div class="pw-meter" data-pw-meter="password" data-pw-confirm="password_confirmation" data-pw-min="12" data-score="-1" aria-live="polite" hidden>'
+        . '<div class="pw-meter-track" aria-hidden="true"><span class="pw-meter-bar" data-pw-bar></span></div>'
+        . '<p class="pw-meter-label" data-pw-label>Strength shows as you type.</p>'
+        . '<ul class="pw-rules" aria-label="Tips for a strong password"><li data-pw-rule="length">12+ characters</li><li data-pw-rule="mix">Upper and lower case</li><li data-pw-rule="number">A number</li><li data-pw-rule="symbol">A symbol</li></ul>'
+        . '</div>'
         . '</div><div class="field">'
         . '<label class="label" for="password_confirmation">Confirm password</label>'
         . '<input class="input" id="password_confirmation" name="password_confirmation" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>'
+        . '<p class="pw-match" data-pw-match aria-live="polite" hidden></p>'
         . '</div>';
 };
 $botFields = $formStamp === '' ? '' :
@@ -129,6 +154,12 @@ $botFields = $formStamp === '' ? '' :
     </aside>
     <?php endif; ?>
     <section class="card auth-card" aria-labelledby="auth-title">
+      <?php if (!$isStaff && in_array($authMode, ['login', 'register'], true)): ?>
+        <nav class="auth-tabs" aria-label="Sign in or create an account">
+          <a href="login.php"<?= $authMode === 'login' ? ' class="active" aria-current="page"' : '' ?>>Sign in</a>
+          <a href="register.php"<?= $authMode === 'register' ? ' class="active" aria-current="page"' : '' ?>>Create account</a>
+        </nav>
+      <?php endif; ?>
       <span class="auth-mark" aria-hidden="true"><?= yolotask_nav_icon(match ($authMode) { 'register' => 'user-plus', 'forgot', 'reset' => 'lock', 'verify' => 'mail', 'done' => 'check-circle', default => $isStaff ? 'shield' : 'login' }) ?></span>
       <p class="eyebrow"><?= h($eyebrow) ?></p>
       <h1 id="auth-title"><?= h($heading) ?></h1>
@@ -138,7 +169,10 @@ $botFields = $formStamp === '' ? '' :
         <div class="toast toast-success" role="status"><span><?= h($flash) ?></span><button type="button" class="btn btn-icon btn-ghost btn-sm" data-toast-dismiss aria-label="Dismiss">×</button></div>
       <?php endif; ?>
       <?php if ($error !== null): ?>
-        <div class="toast toast-error" role="alert"><span><?= h($error) ?></span><button type="button" class="btn btn-icon btn-ghost btn-sm" data-toast-dismiss aria-label="Dismiss">×</button></div>
+        <div class="auth-alert" id="auth-error" role="alert">
+          <span class="auth-alert-icon" aria-hidden="true"><?= yolotask_nav_icon('info') ?></span>
+          <div><strong><?= h($errorTitle) ?></strong><p><?= h($error) ?></p></div>
+        </div>
       <?php endif; ?>
 
       <?php if ($authMode === 'login'): ?>
@@ -146,11 +180,11 @@ $botFields = $formStamp === '' ? '' :
           <input type="hidden" name="_csrf" value="<?= h($csrfToken) ?>">
           <div class="field">
             <label class="label" for="email">Email address</label>
-            <input class="input" id="email" name="email" type="email" maxlength="254" inputmode="email" autocomplete="username" required value="<?= h($emailValue) ?>">
+            <input class="input" id="email" name="email" type="email" maxlength="254" inputmode="email" autocomplete="username" required value="<?= h($emailValue) ?>"<?= $aria('email') ?>>
           </div>
           <div class="field">
             <div class="flex-between"><label class="label" for="password">Password</label><a class="text-xs" href="forgot-password.php">Forgot password?</a></div>
-            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required<?= $aria('password') ?>>
           </div>
           <button class="btn btn-primary btn-lg btn-block" type="submit">Sign in</button>
         </form>
@@ -170,11 +204,11 @@ $botFields = $formStamp === '' ? '' :
           <?= $botFields ?>
           <div class="field">
             <label class="label" for="display_name"><?= $isAdvertiser ? 'Your name or business name' : 'Full name' ?></label>
-            <input class="input" id="display_name" name="display_name" type="text" maxlength="80" autocomplete="name" required value="<?= h($nameValue) ?>">
+            <input class="input" id="display_name" name="display_name" type="text" maxlength="80" autocomplete="name" required value="<?= h($nameValue) ?>"<?= $aria('display_name') ?>>
           </div>
           <div class="field">
             <label class="label" for="email">Email address</label>
-            <input class="input" id="email" name="email" type="email" maxlength="254" inputmode="email" autocomplete="email" required value="<?= h($emailValue) ?>">
+            <input class="input" id="email" name="email" type="email" maxlength="254" inputmode="email" autocomplete="email" required value="<?= h($emailValue) ?>"<?= $aria('email') ?>>
           </div>
           <?= $passwordFields() ?>
           <button class="btn btn-primary btn-lg btn-block" type="submit">Create account</button>
@@ -188,7 +222,7 @@ $botFields = $formStamp === '' ? '' :
           <?= $botFields ?>
           <div class="field">
             <label class="label" for="email">Email address</label>
-            <input class="input" id="email" name="email" type="email" maxlength="254" inputmode="email" autocomplete="email" required value="<?= h($emailValue) ?>">
+            <input class="input" id="email" name="email" type="email" maxlength="254" inputmode="email" autocomplete="email" required value="<?= h($emailValue) ?>"<?= $aria('email') ?>>
           </div>
           <button class="btn btn-primary btn-lg btn-block" type="submit">Send reset link</button>
         </form>
@@ -212,7 +246,7 @@ $botFields = $formStamp === '' ? '' :
           <input type="hidden" name="action" value="code">
           <div class="field">
             <label class="label" for="code">Verification code</label>
-            <input class="input code-input" id="code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" placeholder="000000" required>
+            <input class="input code-input" id="code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" placeholder="000000" required<?= $aria('code') ?>>
           </div>
           <button class="btn btn-primary btn-lg btn-block" type="submit">Confirm email</button>
         </form>

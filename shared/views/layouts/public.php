@@ -150,13 +150,48 @@ $legalUrl  = static fn (string $page): string => $legalBaseUrl . '/' . $page;
     </div>
   </section>
 
+  <?php if ($roleSlug === 'main' && $signedInUser === null):
+      $earnBase = yolotask_portal_url('earner');
+      $advBase = yolotask_portal_url('advertiser'); ?>
+    <section class="role-pick" aria-label="Choose how you will use YOLOTASK">
+      <article class="role-card is-earn">
+        <span class="role-icon" aria-hidden="true"><?= yolotask_nav_icon('wallet') ?></span>
+        <h2>I want to earn</h2>
+        <p>Complete simple, verified digital jobs and tasks, and get paid for every approved proof.</p>
+        <ul>
+          <li><?= yolotask_nav_icon('check-circle') ?><span>Jobs and quick tasks with the reward shown up front</span></li>
+          <li><?= yolotask_nav_icon('check-circle') ?><span>Every reward recorded in your wallet history</span></li>
+          <li><?= yolotask_nav_icon('check-circle') ?><span>Withdraw to your Nigerian bank account</span></li>
+        </ul>
+        <div class="role-actions">
+          <a class="btn btn-primary" href="<?= h($earnBase) ?>/register.php">Create earner account</a>
+          <a class="btn btn-secondary" href="<?= h($earnBase) ?>/login.php">Sign in</a>
+        </div>
+      </article>
+      <article class="role-card is-adv">
+        <span class="role-icon" aria-hidden="true"><?= yolotask_nav_icon('megaphone') ?></span>
+        <h2>I want to advertise</h2>
+        <p>Pay real people to follow, engage, review and sign up, and pay only for actions that pass verification.</p>
+        <ul>
+          <li><?= yolotask_nav_icon('check-circle') ?><span>Budgets reserved before a campaign goes live</span></li>
+          <li><?= yolotask_nav_icon('check-circle') ?><span>Approve or reject every proof</span></li>
+          <li><?= yolotask_nav_icon('check-circle') ?><span>Unused money returns to your wallet</span></li>
+        </ul>
+        <div class="role-actions">
+          <a class="btn btn-primary" href="<?= h($advBase) ?>/register.php">Create advertiser account</a>
+          <a class="btn btn-secondary" href="<?= h($advBase) ?>/login.php">Sign in</a>
+        </div>
+      </article>
+    </section>
+  <?php endif; ?>
+
   <?php if ($features !== []): ?>
     <section id="features" aria-labelledby="features-heading">
       <div class="page-header">
         <h2 id="features-heading"><?= h($featuresHeading) ?></h2>
       </div>
       <div class="grid grid-3">
-        <?php foreach ($features as $feature):
+        <?php $featureIcons = ['zap', 'check-circle', 'shield']; foreach ($features as $fi => $feature):
             $icon  = is_array($feature) && isset($feature['icon']) && is_string($feature['icon']) ? $feature['icon'] : '';
             $tag   = is_array($feature) && isset($feature['tag']) && is_string($feature['tag']) ? $feature['tag'] : '';
             $title = is_array($feature) && isset($feature['title']) && is_string($feature['title']) ? $feature['title'] : '';
@@ -164,7 +199,7 @@ $legalUrl  = static fn (string $page): string => $legalBaseUrl . '/' . $page;
             if ($title === '' || $desc === '') { continue; }
         ?>
           <article class="card card-hover">
-            <div class="stat-icon" aria-hidden="true"><?= h($icon) ?></div>
+            <div class="stat-icon feature-icon" aria-hidden="true"><?= yolotask_nav_icon($featureIcons[((int) $fi) % 3]) ?></div>
             <?php if ($tag !== ''): ?><span class="badge"><?= h($tag) ?></span><?php endif; ?>
             <h3><?= h($title) ?></h3>
             <p><?= h($desc) ?></p>

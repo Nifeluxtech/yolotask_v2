@@ -18,6 +18,9 @@ declare(strict_types=1);
  *   sidebar, 'more' = sidebar "More" list). Phones (<768px) get the fixed bottom
  *   bar, tablets an icon rail, desktop (>=1024px) a full left sidebar + top header.
  *   Light only: no theme toggle.
+ *   Staff portals: $staffSections (yolotask_staff_sections()) replaces the
+ *   primary list in the desktop sidebar with grouped sections; the tablet rail
+ *   and phone bottom bar keep the primary items.
  * Uses global helper h(string): string for escaping.
  */
 
@@ -36,6 +39,7 @@ $navItems        = array_values(array_filter(
     }
 ));
 $primaryNav      = array_values(array_filter($navItems, static fn (array $i): bool => ($i['group'] ?? 'primary') === 'primary'));
+$staffSections   = is_array($staffSections ?? null) ? $staffSections : [];
 $moreNav         = array_values(array_filter($navItems, static fn (array $i): bool => ($i['group'] ?? 'primary') === 'more'));
 $appRole         = function_exists('yolotask_role') ? yolotask_role() : 'main';
 $userInitial     = strtoupper(mb_substr(trim($userDisplayName) !== '' ? trim($userDisplayName) : 'A', 0, 1));
@@ -66,7 +70,7 @@ $flashIcon = [
 <?php foreach (yolotask_page_css() as $pageCss): ?><link rel="stylesheet" href="<?= h(yolotask_asset($pageCss)) ?>"><?php endforeach; ?>
 <script src="<?= h(yolotask_asset('assets/js/ui.js')) ?>" defer></script>
 </head>
-<body class="app-shell role-<?= h($appRole) ?>">
+<body class="app-shell role-<?= h($appRole) ?><?= $staffSections !== [] ? ' has-staff-nav' : '' ?>">
 <?= \YoloTask\Core\Maintenance::testerBanner() ?>
 
 <a class="skip-link" href="#main">Skip to content</a>
@@ -76,11 +80,19 @@ $flashIcon = [
     <span class="brand-mark" aria-hidden="true">Y</span>
     <span class="brand-text"><?= h($appName) ?><?php if ($roleTitle !== ''): ?><small><?= h($roleTitle) ?></small><?php endif; ?></span>
   </a>
-  <nav class="side-nav" aria-label="Main">
+  <nav class="side-nav<?= $staffSections !== [] ? ' side-nav-rail' : '' ?>" aria-label="Main">
     <?php foreach ($primaryNav as $item): ?>
       <a href="<?= h($item['url']) ?>"<?= !empty($item['active']) ? ' class="active" aria-current="page"' : '' ?>><?= yolotask_nav_icon($item['icon']) ?><span><?= h($item['label']) ?></span></a>
     <?php endforeach; ?>
   </nav>
+  <?php foreach ($staffSections as $sectionTitle => $sectionLinks): $sid = 'side-' . preg_replace('/[^a-z]+/', '-', strtolower((string) $sectionTitle)); ?>
+    <p class="side-heading side-heading-staff" id="<?= h($sid) ?>"><?= h((string) $sectionTitle) ?></p>
+    <nav class="side-nav side-nav-section" aria-labelledby="<?= h($sid) ?>">
+      <?php foreach ($sectionLinks as $link): ?>
+        <a href="<?= h($link['url']) ?>"<?= $link['active'] ? ' class="active" aria-current="page"' : '' ?>><?= yolotask_nav_icon($link['icon']) ?><span><?= h($link['label']) ?></span><?php if ($link['count'] > 0): ?><span class="side-count side-count-warn" aria-label="<?= (int) $link['count'] ?> waiting"><?= $link['count'] > 99 ? '99+' : (int) $link['count'] ?></span><?php endif; ?></a>
+      <?php endforeach; ?>
+    </nav>
+  <?php endforeach; ?>
   <?php if ($moreNav !== []): ?>
     <p class="side-heading" id="side-more">More</p>
     <nav class="side-nav side-nav-more" aria-labelledby="side-more">
