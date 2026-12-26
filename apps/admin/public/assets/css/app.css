@@ -713,6 +713,143 @@ dialog[open] { animation: toast-in 180ms var(--ease) both; }
 .page > .page-header + * { margin-top: 0; }
 .page > .announcement-banner + * { margin-top: 0; }
 
+/* ---------- YOLOTASK 2027: staff portals (admin, reviewer) ---------- */
+/* Grouped desktop sidebar: the rail list is for tablets; sections replace it on desktop. */
+.side-nav-section { display: none; }
+@media (min-width: 1024px) {
+  .has-staff-nav .side-nav-rail { display: none; }
+  .has-staff-nav .side-nav-section { display: flex; }
+  .has-staff-nav .side-heading-staff:first-of-type { margin-top: 4px; }
+  .has-staff-nav .side-nav-section a { min-height: 36px; font-size: var(--text-sm); }
+  .has-staff-nav .side-nav-section a svg { width: 18px; height: 18px; }
+  .has-staff-nav .app-sidebar .side-heading { margin: 14px 12px 4px; }
+  .side-count-warn { background: var(--warning-soft); color: var(--warning); }
+}
+/* Dense, readable data on staff pages */
+.role-admin .table, .role-reviewer .table { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.role-admin .table th, .role-admin .table td, .role-reviewer .table th, .role-reviewer .table td { padding: 9px 12px; }
+.role-admin .table thead th, .role-reviewer .table thead th { position: sticky; top: 0; z-index: 1; }
+.role-admin .table tbody tr:nth-child(even), .role-reviewer .table tbody tr:nth-child(even) { background: var(--surface-2); }
+.role-admin .table tbody tr:hover, .role-reviewer .table tbody tr:hover { background: var(--primary-tint); }
+.role-admin .user-list, .role-reviewer .user-list { gap: 8px; }
+.role-admin .user-row, .role-reviewer .user-row { padding: 12px 14px; }
+.role-admin .user-meta strong, .role-reviewer .user-meta strong { white-space: normal; overflow-wrap: anywhere; }
+.role-admin .money-tabs a, .role-reviewer .money-tabs a { min-height: 38px; padding: 0 12px; }
+@media (min-width: 720px) {
+  .role-admin .review-actions, .role-reviewer .review-actions { align-items: start; }
+  .role-admin .review-actions .inline-form, .role-reviewer .review-actions .inline-form { align-items: center; }
+  .role-admin .review-actions .inline-form .input, .role-reviewer .review-actions .inline-form .input { min-height: 42px; height: 42px; padding-block: 0; font-size: var(--text-sm); }
+  .role-admin .review-actions .btn, .role-reviewer .review-actions .btn { min-height: 42px; height: 42px; }
+}
+
+/* Staff overview: KPI cards, queues, quick links */
+.ov-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.ov-head h2 { margin: 0; font-size: var(--text-xl); }
+.ov-head p { margin: 2px 0 0; color: var(--text-muted); font-size: var(--text-sm); }
+.kpi-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 16px; }
+@media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.kpi { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; min-width: 0; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-xs); color: var(--text); }
+a.kpi:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); text-decoration: none; color: var(--text); }
+.kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kpi-top { align-items: flex-start; }
+.kpi-label { font-size: var(--text-xs); font-weight: 600; color: var(--text-muted); line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
+.kpi-icon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--primary-soft); color: var(--primary); }
+.kpi-icon svg { width: 16px; height: 16px; }
+.kpi-value { font-size: clamp(1.15rem, 4.6vw, 1.5rem); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-note { font-size: var(--text-xs); color: var(--text-faint); overflow-wrap: anywhere; }
+.kpi.is-success .kpi-icon { background: var(--success-soft); color: var(--success); }
+.kpi.is-warning .kpi-icon { background: var(--warning-soft); color: var(--warning); }
+.kpi.is-danger .kpi-icon { background: var(--danger-soft); color: var(--danger); }
+.kpi.is-warning { border-color: #F6DDB0; }
+.ov-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.ov-grid > * { margin: 0; min-width: 0; }
+@media (min-width: 1024px) { .ov-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
+.queue-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.queue-list li + li { border-top: 1px solid var(--border); }
+.queue-list a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 4px; color: var(--text); font-weight: 500; }
+.queue-list a:hover { text-decoration: none; color: var(--primary); }
+.queue-list .q-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--neutral-soft); color: var(--text-muted); }
+.queue-list .q-icon svg { width: 17px; height: 17px; }
+.queue-list .q-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.queue-list .q-text small { font-size: var(--text-xs); color: var(--text-faint); font-weight: 400; }
+.queue-list .q-count { flex: none; min-width: 32px; padding: 2px 10px; border-radius: 999px; background: var(--neutral-soft); color: var(--text-muted); font-weight: 700; font-size: var(--text-sm); text-align: center; font-variant-numeric: tabular-nums; }
+.queue-list .q-count.is-due { background: var(--warning-soft); color: var(--warning); }
+.queue-list .is-due + .q-chev, .queue-list .q-chev { flex: none; width: 16px; height: 16px; color: var(--text-faint); }
+.queue-list .q-chev svg { width: 16px; height: 16px; }
+.queue-list li.is-due .q-icon { background: var(--warning-soft); color: var(--warning); }
+@media (min-width: 1024px) { .ov-allpages { display: none; } }
+.ov-links { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.ov-links a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: var(--text-sm); font-weight: 500; }
+.ov-links a:hover { border-color: var(--border-strong); text-decoration: none; color: var(--primary); }
+.ov-links svg { width: 16px; height: 16px; flex: none; color: var(--primary); }
+.activity-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.activity-list li { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--border); font-size: var(--text-sm); }
+.activity-list li:first-child { border-top: 0; padding-top: 0; }
+.activity-list .a-what { min-width: 0; overflow-wrap: anywhere; }
+.activity-list .a-who { display: block; font-size: var(--text-xs); color: var(--text-faint); }
+.activity-list time { flex: none; font-size: var(--text-xs); color: var(--text-faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------- YOLOTASK 2027: auth details ---------- */
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 var(--space-5); border-radius: 14px; background: var(--neutral-soft); }
+.auth-tabs a { display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 11px; font-weight: 600; font-size: var(--text-sm); color: var(--text-muted); }
+.auth-tabs a:hover { color: var(--text); text-decoration: none; }
+.auth-tabs a.active { background: var(--primary); color: #FFF; box-shadow: var(--shadow-xs); }
+.auth-alert { display: flex; gap: 10px; align-items: flex-start; margin-top: var(--space-4); padding: 12px 14px; border-radius: 12px; border: 1px solid #F4C7CD; background: var(--danger-soft); color: var(--text); }
+.auth-alert-icon { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #FFF; color: var(--danger); }
+.auth-alert-icon svg { width: 16px; height: 16px; }
+.auth-alert strong { display: block; font-size: var(--text-sm); color: var(--danger-strong, var(--danger)); }
+.auth-alert p { margin: 2px 0 0; font-size: var(--text-sm); color: var(--text); overflow-wrap: anywhere; }
+.pw-meter { margin-top: 8px; display: grid; gap: 6px; }
+.pw-meter[hidden] { display: none; }
+.pw-meter-track { height: 6px; border-radius: 999px; background: var(--neutral-soft); overflow: hidden; }
+.pw-meter-bar { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--border-strong); transition: width var(--transition), background-color var(--transition); }
+.pw-meter[data-score="0"] .pw-meter-bar, .pw-meter[data-score="1"] .pw-meter-bar { background: var(--danger); }
+.pw-meter[data-score="2"] .pw-meter-bar { background: var(--warning-500); }
+.pw-meter[data-score="3"] .pw-meter-bar { background: var(--primary); }
+.pw-meter[data-score="4"] .pw-meter-bar { background: var(--success-500); }
+.pw-meter-label { margin: 0; font-size: var(--text-xs); font-weight: 600; color: var(--text-muted); }
+.pw-meter[data-score="0"] .pw-meter-label, .pw-meter[data-score="1"] .pw-meter-label { color: var(--danger); }
+.pw-meter[data-score="2"] .pw-meter-label { color: var(--warning); }
+.pw-meter[data-score="4"] .pw-meter-label { color: var(--success); }
+.pw-rules { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pw-rules li { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 11.5px; color: var(--text-muted); }
+.pw-rules li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
+.pw-rules li.is-met { border-color: #BFE7D2; background: var(--success-soft); color: var(--success); }
+.pw-rules li.is-met::before { background: var(--success-500); }
+.pw-match { margin: 6px 0 0; font-size: var(--text-xs); font-weight: 600; }
+.pw-match[hidden] { display: none; }
+.pw-match.is-ok { color: var(--success); }
+.pw-match.is-off { color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) { .pw-meter-bar { transition: none; } }
+
+/* ---------- YOLOTASK 2027: welcome / landing ---------- */
+.role-pick { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); max-width: 920px; margin: 0 auto; padding-bottom: var(--space-4); }
+@media (min-width: 720px) { .role-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.role-card { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: var(--radius-xl); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+.role-card.is-earn { border-top: 4px solid var(--primary); }
+.role-card.is-adv { border-top: 4px solid var(--success-500); }
+.role-card h2 { margin: 0; font-size: var(--text-xl); }
+.role-card p { margin: 0; color: var(--text-muted); }
+.role-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.role-card li { display: flex; gap: 8px; align-items: flex-start; font-size: var(--text-sm); color: var(--text); }
+.role-card li svg { width: 18px; height: 18px; flex: none; color: var(--success); margin-top: 1px; }
+.role-card .role-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+.role-card .role-actions .btn { flex: 1 1 190px; }
+.role-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); }
+.role-card.is-adv .role-icon { background: var(--success-soft); color: var(--success); }
+.role-icon svg { width: 22px; height: 22px; }
+.feature-icon svg { width: 20px; height: 20px; }
+@media (min-width: 900px) { .kpi-grid.kpi-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Staff lists read like a dense table on wider screens */
+@media (min-width: 720px) {
+  .role-admin .user-list, .role-reviewer .user-list { gap: 0; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--surface); }
+  .role-admin .user-list > .user-row, .role-reviewer .user-list > .user-row { border: 0; border-radius: 0; border-top: 1px solid var(--border); padding: 10px 14px; }
+  .role-admin .user-list > .user-row:first-child, .role-reviewer .user-list > .user-row:first-child { border-top: 0; }
+  .role-admin .user-list > .user-row:nth-child(even), .role-reviewer .user-list > .user-row:nth-child(even) { background: var(--surface-2); }
+  .role-admin .user-meta, .role-reviewer .user-meta { gap: 2px; }
+  .role-admin .user-tags, .role-reviewer .user-tags { margin-top: 2px; }
+}
+
 /* ============================================================
    YOLOTASK 2027 — Feature layer: accounts, money, tasks, jobs,
    growth, marketplace rows and the earner app screens.
@@ -1141,3 +1278,67 @@ a.level-badge { text-decoration: none; }
 .dash-hero .badge-success::before { background: var(--success-500); }
 .dash-hero .badge-danger::before { background: var(--danger); }
 .dash-hero .badge-info { background: rgba(255, 255, 255, .16); color: #FFF; }
+
+/* ---------- YOLOTASK 2027: advertiser app ---------- */
+.mini-stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 560px) { .mini-stats-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.camp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1200px) { .camp-list.is-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.camp-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-xs); min-width: 0; }
+.camp-card:hover { border-color: var(--border-strong); }
+.camp-head { display: flex; align-items: flex-start; gap: 12px; }
+.camp-head .tx-icon { width: 40px; height: 40px; }
+.camp-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.camp-title h3 { margin: 0; font-size: var(--text-md); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.camp-title h3 a { color: var(--text); }
+.camp-title h3 a:hover { color: var(--primary); }
+.camp-head .badge { flex: none; }
+.camp-card .progress { margin: 0; }
+.camp-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; }
+.camp-facts > div { min-width: 0; padding: 0 8px; border-left: 1px solid var(--border); }
+.camp-facts > div:first-child { padding-left: 0; border-left: 0; }
+.camp-facts dt { font-size: 11.5px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.camp-facts dd { margin: 2px 0 0; font-size: var(--text-sm); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.camp-facts dd.is-due { color: var(--warning); }
+.camp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+.camp-foot .btn { flex: none; }
+@media (max-width: 420px) { .camp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; } .camp-facts > div:nth-child(3) { padding-left: 0; border-left: 0; } }
+.camp-summary { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 0; margin-inline: 0; }
+@media (min-width: 720px) { .camp-summary { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.camp-summary > div { padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); min-width: 0; }
+.camp-summary dt { font-size: var(--text-xs); color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.camp-summary dd { margin: 2px 0 0; font-size: var(--text-lg); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.page-actions .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Campaign detail: lifecycle + configuration */
+.camp-track { --steps: 4; margin: 4px 0 0; }
+.config-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+@media (min-width: 720px) { .config-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
+.config-list > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); min-width: 0; }
+.config-list dt { color: var(--text-muted); font-size: var(--text-sm); flex: none; }
+.config-list dd { margin: 0; font-weight: 600; text-align: right; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+/* Create-campaign wizard (one form, shown a step at a time when JS runs) */
+.wizard-steps { --steps: 5; margin-bottom: 4px; }
+.wizard-steps button { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.wizard-steps button:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 4px; }
+.wiz-panel { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 14px; }
+.wiz-panel > legend { padding: 0; margin: 0 0 2px; font-size: var(--text-lg); font-weight: 700; color: var(--text); }
+.wiz-panel > legend small { display: block; margin-top: 2px; font-size: var(--text-sm); font-weight: 400; color: var(--text-muted); }
+.wiz-num { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 700; vertical-align: 2px; }
+.is-wizard .wiz-panel[hidden] { display: none; }
+.wiz-nav { display: flex; gap: 8px; }
+.wiz-nav .btn { flex: 1 1 0; }
+.wiz-nav [hidden] { display: none; }
+.wiz-review { margin: 0; }
+.wiz-review dd { text-align: right; }
+.reward-hint { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: var(--text-sm); color: var(--text-muted); }
+.reward-hint svg { width: 18px; height: 18px; flex: none; color: var(--primary); margin-top: 1px; }
+.is-wide-only { display: none !important; }
+@media (min-width: 1024px) { .is-wide-only { display: grid !important; } .is-narrow-only { display: none !important; } }
+.balance-actions .btn { white-space: nowrap; }
+@media (max-width: 420px) { .balance-actions .btn { padding-inline: 10px; font-size: 14px; gap: 6px; } }
+@media (max-width: 520px) {
+  .camp-head { flex-wrap: wrap; }
+  .camp-title { flex-basis: calc(100% - 52px); }
+  .camp-head .badge { margin-left: 52px; }
+}
