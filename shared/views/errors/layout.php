@@ -6,14 +6,13 @@ $errorBody = is_string($errorBody ?? null) ? $errorBody : '';
 $homeUrl = function_exists('yolotask_portal_url') && defined('YOLOTASK_APP_ROLE') ? yolotask_portal_url('main') : '/';
 ?>
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0A1628">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="robots" content="noindex">
   <title><?= htmlspecialchars($errorTitle, ENT_QUOTES, 'UTF-8') ?> · YOLOTASK</title>
-  <script>(function(){try{var t=localStorage.getItem('yolo_theme');if(t){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
   <link rel="stylesheet" href="/<?= htmlspecialchars(function_exists('yolotask_asset') ? yolotask_asset('assets/css/app.css') : 'assets/css/app.css', ENT_QUOTES) ?>">
 </head>
 <body class="error-page">
