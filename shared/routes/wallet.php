@@ -26,7 +26,9 @@ try {
     $bank = $isEarner ? BankAccounts::get($pdo, $userId) : null;
     // Migration 0022: advertisers withdraw marketplace earnings only.
     $market = null;
+    $campStats = null; // YOLOTASK 2027: escrow / spent for the advertiser balance card (read-only).
     if (!$isEarner) {
+        $campStats = \YoloTask\Campaigns\Campaigns::advertiserStats($pdo, $userId);
         $released = \YoloTask\Marketplace\Marketplace::releasedTotal($pdo, $userId);
         $sum = \YoloTask\Marketplace\Marketplace::earningsSummary($pdo, $userId);
         $market = ['released' => $released, 'held' => $sum['seller']['held'] + $sum['affiliate']['held'],
@@ -48,7 +50,12 @@ ob_start();
     <div class="wallet-balance"><span class="amount" data-balance><?= h(yolotask_money($wallet['available_kobo'])) ?></span></div>
     <dl class="balance-split">
       <div><dt>On hold</dt><dd><?= h(yolotask_money($wallet['held_kobo'])) ?></dd></div>
-      <div><dt>Currency</dt><dd>NGN</dd></div>
+      <?php if ($campStats !== null): ?>
+        <div><dt>In campaign escrow</dt><dd><?= h(yolotask_money($campStats['escrow'] ?? 0)) ?></dd></div>
+        <div><dt>Spent on campaigns</dt><dd><?= h(yolotask_money($campStats['spent'] ?? 0)) ?></dd></div>
+      <?php else: ?>
+        <div><dt>Currency</dt><dd>NGN</dd></div>
+      <?php endif; ?>
     </dl>
     <div class="balance-actions">
       <?php if ($isEarner): ?>
@@ -56,6 +63,7 @@ ob_start();
         <a class="btn btn-secondary" href="bank-account.php"><?= yolotask_nav_icon('bank') ?><?= $bank ? 'Bank account' : 'Add bank account' ?></a>
       <?php else: ?>
         <a class="btn btn-primary" href="topup.php"><?= yolotask_nav_icon('plus') ?>Top up wallet</a>
+        <a class="btn btn-secondary" href="campaigns.php"><?= yolotask_nav_icon('megaphone') ?>Campaigns</a>
       <?php endif; ?>
     </div>
   </section>

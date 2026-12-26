@@ -289,6 +289,13 @@ if ($role === 'admin') {
 if ($role === 'earner') {
     require __DIR__ . '/earner-dashboard-view.php';
 }
+// YOLOTASK 2027: advertiser overview and staff (admin, reviewer) overview, same data, new layout.
+if ($role === 'advertiser') {
+    require __DIR__ . '/advertiser-dashboard-view.php';
+}
+if ($isStaff) {
+    require __DIR__ . '/staff-dashboard-view.php';
+}
 
 ob_start();
 ?>

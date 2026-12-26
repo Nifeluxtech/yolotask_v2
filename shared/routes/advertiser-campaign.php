@@ -94,6 +94,10 @@ $open = in_array((string) $c['status'], Campaigns::OPEN, true);
 $csrf = Csrf::token();
 $hidden = '<input type="hidden" name="_csrf" value="' . h($csrf) . '"><input type="hidden" name="campaign_id" value="' . $id . '">';
 $tabs = ['pending' => 'To review', 'approved' => 'Approved', 'rejected' => 'Rejected', 'all' => 'All'];
+// YOLOTASK 2027: lifecycle track (presentation only, from the status column).
+$st = (string) $c['status'];
+$stage = match ($st) { 'draft' => 0, 'pending_approval', 'rejected' => 1, 'live', 'paused' => 2, default => 3 };
+$track = [['Draft', 'Details saved'], ['Funded', $st === 'rejected' ? 'Not approved' : 'Awaiting approval'], ['Live', $st === 'paused' ? 'Paused' : 'Earners working'], ['Finished', in_array($st, ['completed', 'cancelled', 'ended'], true) ? Campaigns::statusLabel($st)[0] : 'Completed or ended']];
 ob_start();
 ?>
 <div class="wallet-grid">
@@ -118,6 +122,15 @@ ob_start();
         <form method="post" action="<?= h($back) ?>"><?= $hidden ?><button class="btn btn-danger-outline btn-sm" type="submit" name="action" value="cancel" data-confirm="Cancel this campaign? Unused money returns to your wallet now.">Cancel campaign</button></form>
       <?php endif; ?>
     </div>
+  </section>
+
+  <section class="card" aria-labelledby="life-title">
+    <div class="card-header" style="margin-bottom:8px"><h2 id="life-title">Campaign status</h2><?= yolotask_campaign_badge($st) ?></div>
+    <ol class="stepper camp-track">
+      <?php foreach ($track as $i => [$label, $sub]): $cls = $i < $stage || ($i === 3 && $stage === 3) ? 'is-done' : ($i === $stage ? ($st === 'rejected' ? 'is-failed' : 'is-current') : ''); ?>
+        <li class="<?= $cls ?>"<?= $i === $stage ? ' aria-current="step"' : '' ?>><span><?= h($label) ?><br><small class="text-faint"><?= h($sub) ?></small></span></li>
+      <?php endforeach; ?>
+    </ol>
   </section>
 
   <?php if ($c['status'] === 'draft' && $wallet['available_kobo'] < (int) $c['budget_kobo']): ?>
@@ -173,6 +186,23 @@ ob_start();
     <?php endif; ?>
   </section>
   <?php endif; ?>
+
+  <section class="card" aria-labelledby="cfg-title">
+    <div class="card-header"><h2 id="cfg-title">Configuration</h2><span class="tx-ref">#<?= $id ?></span></div>
+    <dl class="config-list">
+      <div><dt>Platform</dt><dd><?= h((string) $c['platform_name']) ?></dd></div>
+      <div><dt>Task</dt><dd><?= h((string) $c['task_type_name']) ?></dd></div>
+      <div><dt>Price per task</dt><dd><?= h(yolotask_money($c['unit_price_kobo'])) ?></dd></div>
+      <div><dt>Earner gets</dt><dd><?= h(yolotask_money($c['unit_reward_kobo'])) ?></dd></div>
+      <div><dt>People wanted</dt><dd><?= number_format((int) $c['quantity']) ?></dd></div>
+      <div><dt>Budget</dt><dd><?= h(yolotask_money($c['budget_kobo'])) ?></dd></div>
+      <div><dt>Auto-approve after</dt><dd><?= (int) $c['auto_approve_hours'] ?> hours</dd></div>
+      <div><dt>End date</dt><dd><?= $c['ends_at'] ? h(yolotask_wat((string) $c['ends_at'], 'j M Y')) : 'No end date' ?></dd></div>
+      <div><dt>Created</dt><dd><?= h(yolotask_wat((string) $c['created_at'], 'j M Y')) ?></dd></div>
+      <?php if ($c['submitted_at']): ?><div><dt>Funded</dt><dd><?= h(yolotask_wat((string) $c['submitted_at'], 'j M Y')) ?></dd></div><?php endif; ?>
+      <?php if ($c['approved_at']): ?><div><dt>Approved</dt><dd><?= h(yolotask_wat((string) $c['approved_at'], 'j M Y')) ?></dd></div><?php endif; ?>
+    </dl>
+  </section>
 
   <section class="card" aria-labelledby="i-title">
     <div class="card-header"><h2 id="i-title">Instructions</h2><span class="badge badge-info">Version <?= (int) $c['instructions_version'] ?></span></div>

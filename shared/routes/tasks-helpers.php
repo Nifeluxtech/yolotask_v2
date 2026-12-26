@@ -69,6 +69,39 @@ function yolotask_progress(int $approved, int $pending, int $quantity): string
         . '<span class="progress-bar" style="width:' . $a . '%"></span><span class="progress-pending" style="width:' . $p . '%"></span></div>';
 }
 
+/**
+ * YOLOTASK 2027 advertiser campaign card (campaigns list, overview). Presentation
+ * only: every figure is a column of the campaign row from Campaigns::SELECT.
+ */
+function yolotask_campaign_card(array $c): string
+{
+    $id = (int) $c['id'];
+    $done = (int) $c['approved_count'];
+    $qty = (int) $c['quantity'];
+    $pending = (int) $c['pending_count'];
+    $html = '<li class="camp-card" data-campaign="' . $id . '">'
+        . '<div class="camp-head"><span class="tx-icon platform-icon" data-platform="' . h((string) $c['platform_slug']) . '" aria-hidden="true">' . h(mb_substr((string) $c['platform_name'], 0, 1)) . '</span>'
+        . '<div class="camp-title"><h3><a href="campaign.php?id=' . $id . '">' . h((string) $c['title']) . '</a></h3>'
+        . '<span class="text-xs text-faint">' . h((string) $c['platform_name']) . ' · ' . h((string) $c['task_type_name']) . ' · <span class="tx-ref">#' . $id . '</span></span></div>'
+        . yolotask_campaign_badge((string) $c['status']) . '</div>'
+        . yolotask_progress($done, $pending, $qty)
+        . '<dl class="camp-facts">'
+        . '<div><dt>Done</dt><dd>' . number_format($done) . ' / ' . number_format($qty) . '</dd></div>'
+        . '<div><dt>To review</dt><dd' . ($pending > 0 ? ' class="is-due"' : '') . '>' . number_format($pending) . '</dd></div>'
+        . '<div><dt>Spent</dt><dd>' . h(yolotask_money($c['spent_kobo'] ?? 0)) . '</dd></div>'
+        . '<div><dt>Budget</dt><dd>' . h(yolotask_money($c['budget_kobo'])) . '</dd></div>'
+        . '</dl>';
+    $cta = match ((string) $c['status']) {
+        'draft' => ['Fund and submit', 'btn-primary'],
+        default => $pending > 0 ? ['Review ' . number_format($pending), 'btn-primary'] : ['Open', 'btn-secondary'],
+    };
+    $href = 'campaign.php?id=' . $id . ($pending > 0 && (string) $c['status'] !== 'draft' ? '#submissions' : '');
+    $html .= '<div class="camp-foot"><span class="text-xs text-faint">' . h(yolotask_money($c['unit_price_kobo'])) . ' per task'
+        . (!empty($c['ends_at']) ? ' · ends ' . h(yolotask_wat((string) $c['ends_at'], 'j M Y')) : '') . '</span>'
+        . '<a class="btn btn-sm ' . $cta[1] . '" href="' . h($href) . '">' . h($cta[0]) . '</a></div>';
+    return $html . '</li>';
+}
+
 /** "in 3 h 20 min" / "2 days" style duration until a UTC time. */
 function yolotask_until(?string $utc): string
 {
