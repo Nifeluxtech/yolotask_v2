@@ -12,8 +12,12 @@ declare(strict_types=1);
  *   $flash (?string), $flashType ('success'|'error'|'warning'),
  *   Phase 6: $showBell, $unreadCount, $bellActive, $announcementBanners
  *   Maintenance: $maintenanceOn (admin portal banner)
- *   Marketplace (0022): $marketplaceDock (earner/advertiser: the dock shows a
- *   Marketplace link instead of Sign out; Sign out stays in the header), $marketplaceActive
+ *   Marketplace (0022): $marketplaceDock (earner/advertiser: no Sign out in the
+ *   dock; it lives on Profile and in the desktop header/sidebar), $marketplaceActive
+ *   YOLOTASK 2027: $navItems carry 'group' ('primary' = bottom bar + top of the
+ *   sidebar, 'more' = sidebar "More" list). Phones (<768px) get the fixed bottom
+ *   bar, tablets an icon rail, desktop (>=1024px) a full left sidebar + top header.
+ *   Light only: no theme toggle.
  * Uses global helper h(string): string for escaping.
  */
 
@@ -31,6 +35,10 @@ $navItems        = array_values(array_filter(
             && is_string($item['icon']) && $item['icon'] !== '';
     }
 ));
+$primaryNav      = array_values(array_filter($navItems, static fn (array $i): bool => ($i['group'] ?? 'primary') === 'primary'));
+$moreNav         = array_values(array_filter($navItems, static fn (array $i): bool => ($i['group'] ?? 'primary') === 'more'));
+$appRole         = function_exists('yolotask_role') ? yolotask_role() : 'main';
+$userInitial     = strtoupper(mb_substr(trim($userDisplayName) !== '' ? trim($userDisplayName) : 'A', 0, 1));
 $contentHtml     = is_string($contentHtml ?? null) ? $contentHtml : '';
 $logoutCsrf      = is_string($logoutCsrfToken ?? null) ? $logoutCsrfToken : '';
 $flash           = is_string($flash ?? null) && $flash !== '' ? $flash : null;
@@ -45,91 +53,68 @@ $flashIcon = [
 ][$flashType];
 ?>
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title><?= h($pageTitle) ?> &middot; <?= h($appName) ?><?= $roleTitle !== '' ? ' ' . h($roleTitle) : '' ?></title>
-<meta name="theme-color" content="#0A1628">
-<script>
-(function () {
-  try {
-    var t = localStorage.getItem('yolo_theme');
-    if (t !== 'light' && t !== 'dark') {
-      t = 'dark';
-    }
-    document.documentElement.setAttribute('data-theme', t);
-  } catch (e) { /* keep default dark */ }
-})();
-</script>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="<?= h(yolotask_asset('assets/css/app.css')) ?>">
 <?php foreach (yolotask_page_css() as $pageCss): ?><link rel="stylesheet" href="<?= h(yolotask_asset($pageCss)) ?>"><?php endforeach; ?>
 <script src="<?= h(yolotask_asset('assets/js/ui.js')) ?>" defer></script>
-<style>
-  .skip-link {
-    position: absolute;
-    left: -9999px;
-    z-index: 300;
-    padding: 0.5rem 1rem;
-    background: var(--primary);
-    color: #05121F;
-    font-weight: 600;
-    border-radius: var(--radius-sm);
-  }
-  .skip-link:focus { left: var(--space-4); top: var(--space-4); }
-  .user-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: 0.375rem 0.75rem;
-    background: var(--primary-soft);
-    color: var(--primary);
-    border-radius: var(--radius-pill);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    max-width: 180px;
-  }
-  .user-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .site-footer { padding: var(--space-5) 0; border-top: 1px solid var(--border); margin-top: var(--space-6); }
-</style>
 </head>
-<body>
+<body class="app-shell role-<?= h($appRole) ?>">
 <?= \YoloTask\Core\Maintenance::testerBanner() ?>
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="<?= h(yolotask_portal_url('main')) ?>/" aria-label="YOLOTASK home">
+<aside class="app-sidebar" aria-label="<?= h($roleTitle !== '' ? $roleTitle . ' menu' : 'Menu') ?>">
+  <a class="brand" href="dashboard.php" aria-label="<?= h($appName) ?> dashboard">
+    <span class="brand-mark" aria-hidden="true">Y</span>
+    <span class="brand-text"><?= h($appName) ?><?php if ($roleTitle !== ''): ?><small><?= h($roleTitle) ?></small><?php endif; ?></span>
+  </a>
+  <nav class="side-nav" aria-label="Main">
+    <?php foreach ($primaryNav as $item): ?>
+      <a href="<?= h($item['url']) ?>"<?= !empty($item['active']) ? ' class="active" aria-current="page"' : '' ?>><?= yolotask_nav_icon($item['icon']) ?><span><?= h($item['label']) ?></span></a>
+    <?php endforeach; ?>
+  </nav>
+  <?php if ($moreNav !== []): ?>
+    <p class="side-heading" id="side-more">More</p>
+    <nav class="side-nav side-nav-more" aria-labelledby="side-more">
+      <?php foreach ($moreNav as $item): ?>
+        <a href="<?= h($item['url']) ?>"<?= !empty($item['active']) ? ' class="active" aria-current="page"' : '' ?>><?= yolotask_nav_icon($item['icon']) ?><span><?= h($item['label']) ?></span><?php if ($item['key'] === 'notifications' && (int) ($unreadCount ?? 0) > 0): ?><span class="side-count"><?= (int) $unreadCount > 99 ? '99+' : (int) $unreadCount ?></span><?php endif; ?></a>
+      <?php endforeach; ?>
+    </nav>
+  <?php endif; ?>
+  <form method="post" action="logout.php" class="side-signout">
+    <input type="hidden" name="_csrf" value="<?= h($logoutCsrf) ?>">
+    <button type="submit" class="side-signout-btn"><?= yolotask_nav_icon('logout') ?><span>Sign out</span></button>
+  </form>
+</aside>
+
+<header class="site-header app-header">
+  <div class="header-inner">
+    <a class="brand header-brand" href="dashboard.php" aria-label="<?= h($appName) ?> dashboard">
       <span class="brand-mark" aria-hidden="true">Y</span>
       <span><?= h($appName) ?></span>
     </a>
-
-    <nav class="header-nav" aria-label="Primary">
-      <?php foreach ($navItems as $item): ?>
-        <a href="<?= h($item['url']) ?>"<?= !empty($item['active']) ? ' class="active" aria-current="page"' : '' ?>><?= h($item['label']) ?></a>
-      <?php endforeach; ?>
-      <?php if ($marketplaceDock): ?><a href="marketplace.php"<?= $marketplaceActive ? ' class="active" aria-current="page"' : '' ?>>Marketplace</a><?php endif; ?>
-    </nav>
+    <p class="header-title" aria-hidden="true"><?= h($pageTitle) ?></p>
 
     <div class="header-actions">
-      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle light and dark theme">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
-
       <?php if (!empty($showBell)): $unread = (int) ($unreadCount ?? 0); ?>
-        <a class="bell-link<?= !empty($bellActive) ? ' active' : '' ?>" href="notifications.php" aria-label="Notifications<?= $unread > 0 ? ' (' . $unread . ' unread)' : '' ?>" data-unread="<?= $unread ?>">
+        <a class="bell-link<?= !empty($bellActive) ? ' active' : '' ?>" href="notifications.php" aria-label="Notifications<?= $unread > 0 ? ' (' . $unread . ' unread)' : '' ?>" data-unread="<?= $unread ?>"<?= !empty($bellActive) ? ' aria-current="page"' : '' ?>>
           <?= yolotask_nav_icon('bell') ?>
           <?php if ($unread > 0): ?><span class="bell-count" aria-hidden="true"><?= $unread > 99 ? '99+' : $unread ?></span><?php endif; ?>
         </a>
       <?php endif; ?>
 
-      <span class="user-chip" title="<?= h($userDisplayName) ?>">
-        <?= yolotask_nav_icon('user') ?>
-        <span><?= h($userDisplayName) ?></span>
-      </span>
+      <a class="user-chip" href="account.php" title="<?= h($userDisplayName) ?>" aria-label="Your profile: <?= h($userDisplayName) ?>">
+        <span class="avatar" aria-hidden="true"><?= h($userInitial) ?></span>
+        <span class="user-chip-name"><?= h($userDisplayName) ?></span>
+      </a>
 
       <form method="post" action="logout.php" class="header-signout<?= $marketplaceDock ? ' header-signout-keep' : '' ?>">
         <input type="hidden" name="_csrf" value="<?= h($logoutCsrf) ?>">
@@ -139,6 +124,7 @@ $flashIcon = [
   </div>
 </header>
 
+<div class="app-body">
 <?php if ($flash !== null): ?>
   <div class="toast-container" aria-live="polite">
     <div class="toast toast-<?= h($flashType) ?>" data-auto="4500" role="<?= $flashType === 'error' ? 'alert' : 'status' ?>">
@@ -171,7 +157,7 @@ $flashIcon = [
       </button>
     </section>
   <?php endforeach; ?>
-  <div class="page-header">
+  <div class="page-header<?= $pageTitle === 'Dashboard' && $marketplaceDock ? ' sr-only' : '' ?>">
     <h1><?= h($pageTitle) ?></h1>
   </div>
 
@@ -180,21 +166,20 @@ $flashIcon = [
 
 <footer class="site-footer">
   <div class="container flex-between flex-wrap">
-    <p class="text-sm text-muted">&copy; <?= date('Y') ?> YOLOTASK by Nifelux.</p>
+    <p class="text-sm text-faint">&copy; <?= date('Y') ?> YOLOTASK by Nifelux.</p>
     <p class="text-sm text-faint"><?= h($appName) ?><?= $roleTitle !== '' ? ' &middot; ' . h($roleTitle) : '' ?></p>
   </div>
 </footer>
+</div>
 
-<nav class="bottom-nav" aria-label="Primary">
-  <?php foreach ($navItems as $i => $item): ?>
+<nav class="bottom-nav" aria-label="Main (mobile)">
+  <?php foreach ($primaryNav as $item): ?>
     <a href="<?= h($item['url']) ?>"<?= !empty($item['active']) ? ' class="active" aria-current="page"' : '' ?>>
       <?= yolotask_nav_icon($item['icon'] ?? 'home') ?>
       <span><?= h($item['label']) ?></span>
     </a>
   <?php endforeach; ?>
-  <?php if ($marketplaceDock): ?>
-    <a href="marketplace.php" data-dock-marketplace<?= $marketplaceActive ? ' class="active" aria-current="page"' : '' ?>><?= yolotask_nav_icon('bag') ?><span>Marketplace</span></a>
-  <?php else: ?>
+  <?php if (!$marketplaceDock): ?>
   <form method="post" action="logout.php" class="dock-form">
     <input type="hidden" name="_csrf" value="<?= h($logoutCsrf) ?>">
     <button type="submit" class="dock-logout"><?= yolotask_nav_icon('logout') ?><span>Sign out</span></button>

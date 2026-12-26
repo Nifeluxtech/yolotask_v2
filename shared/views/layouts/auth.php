@@ -90,15 +90,14 @@ $botFields = $formStamp === '' ? '' :
     . '<div class="hp-field" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>';
 ?>
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0A1628">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="same-origin">
   <title><?= h($pageTitle) ?> · <?= h($appName) ?></title>
-  <script>(function(){try{var t=localStorage.getItem('yolo_theme');if(t!=='light'&&t!=='dark'){t='dark';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="stylesheet" href="<?= h(yolotask_asset('assets/css/app.css')) ?>">
   <?php if (!$isStaff): ?><link rel="manifest" href="manifest.json"><?php endif; ?>
   <script src="<?= h(yolotask_asset('assets/js/ui.js')) ?>" defer></script>
@@ -111,16 +110,27 @@ $botFields = $formStamp === '' ? '' :
       <a class="brand" href="<?= h(yolotask_portal_url('main')) ?>/" aria-label="YOLOTASK home"><span class="brand-mark" aria-hidden="true">Y</span><span><?= h($appName) ?></span></a>
       <div class="header-actions">
         <span class="badge badge-info"><?= h($roleTitle) ?></span>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch colour theme">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        </button>
       </div>
     </div>
   </header>
 
   <main id="auth-form" class="container page auth-main">
-    <section class="card card-glow auth-card" aria-labelledby="auth-title">
-      <p class="eyebrow text-primary text-xs fw-bold"><?= h(strtoupper($eyebrow)) ?></p>
+    <div class="auth-shell">
+    <?php if (!$isStaff): ?>
+    <aside class="auth-aside" aria-label="About YOLOTASK">
+      <span class="edition">YOLOTASK 2027 Edition</span>
+      <h2><?= $isAdvertiser ? 'Reach real people who take real action.' : 'Earn from verified digital work.' ?></h2>
+      <p><?= $isAdvertiser ? 'Fund campaigns, review proof and pay only for approved work.' : 'Jobs, tasks, a marketplace and your wallet in one place.' ?></p>
+      <ul>
+        <li><?= yolotask_nav_icon('shield') ?><span><?= $isAdvertiser ? 'Every completion is checked before it is paid.' : 'Every reward is recorded in your wallet history.' ?></span></li>
+        <li><?= yolotask_nav_icon('wallet') ?><span><?= $isAdvertiser ? 'Track spending and balance from your wallet.' : 'Withdraw to your Nigerian bank account.' ?></span></li>
+        <li><?= yolotask_nav_icon('lock') ?><span>Your session and password stay protected.</span></li>
+      </ul>
+    </aside>
+    <?php endif; ?>
+    <section class="card auth-card" aria-labelledby="auth-title">
+      <span class="auth-mark" aria-hidden="true"><?= yolotask_nav_icon(match ($authMode) { 'register' => 'user-plus', 'forgot', 'reset' => 'lock', 'verify' => 'mail', 'done' => 'check-circle', default => $isStaff ? 'shield' : 'login' }) ?></span>
+      <p class="eyebrow"><?= h($eyebrow) ?></p>
       <h1 id="auth-title"><?= h($heading) ?></h1>
       <?php if ($intro !== ''): ?><p class="text-faint"><?= h($intro) ?></p><?php endif; ?>
 
@@ -219,6 +229,7 @@ $botFields = $formStamp === '' ? '' :
         <a class="btn btn-primary btn-lg btn-block" href="<?= h(is_string($doneUrl ?? null) ? $doneUrl : 'login.php') ?>"><?= h(is_string($doneLabel ?? null) ? $doneLabel : 'Continue to sign in') ?></a>
       <?php endif; ?>
     </section>
+    </div>
   </main>
 
   <footer class="site-footer">
