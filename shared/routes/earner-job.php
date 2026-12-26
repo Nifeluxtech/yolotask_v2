@@ -133,6 +133,20 @@ ob_start();
     </div><?php endif; ?>
   </section>
 
+  <?php
+    // Status track (presentation only): Available → Accepted → Submitted → Under review → Approved / Rejected.
+    $trackAt = match ($status) { null => 1, 'in_progress', 'sent_back' => 2, 'submitted' => 4, 'approved', 'rejected' => 5, default => 2 };
+    $trackEnded = in_array($status, ['expired', 'abandoned', 'cancelled'], true);
+    $trackLabels = ['Available', 'Accepted', 'Submitted', 'Under review', $status === 'rejected' ? 'Rejected' : 'Approved'];
+  ?>
+  <ol class="stepper" style="--steps:5" aria-label="Job progress">
+    <?php foreach ($trackLabels as $i => $label): $n = $i + 1;
+      $cls = $n < $trackAt || ($n === 5 && $status === 'approved') ? 'is-done' : ($n === $trackAt ? (($status === 'rejected' && $n === 5) || $trackEnded ? 'is-failed' : 'is-current') : '');
+      if ($status === 'submitted' && $n === 3) $cls = 'is-done'; ?>
+      <li class="<?= $cls ?>"<?= $n === $trackAt ? ' aria-current="step"' : '' ?>><span><?= h($trackEnded && $n === 2 ? 'Ended' : ($status === 'sent_back' && $n === 2 ? 'Fix needed' : $label)) ?></span></li>
+    <?php endforeach; ?>
+  </ol>
+
   <?php if ($fixing): ?>
     <section class="card notice-card" role="alert"><div><strong>Step <?= (int) $attempt['sent_back_position'] ?> was sent back</strong><p class="text-sm text-break"><?= Jobs::isSystem($job) ? 'YOLOTASK' : 'Advertiser' ?>'s note: “<?= h((string) $attempt['send_back_note']) ?>”</p>
       <p class="text-xs text-faint">Fix that step below, then resubmit. If you do not resubmit by <?= h(yolotask_wat((string) $attempt['fix_deadline_at'])) ?>, the job ends without pay.</p></div></section>

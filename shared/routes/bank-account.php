@@ -136,4 +136,4 @@ ob_start();
 })();
 </script>
 <?php
-yolotask_render_app($user, 'Bank account', (string) ob_get_clean(), 'wallet');
+yolotask_render_app($user, 'Bank account', (string) ob_get_clean(), 'bank');

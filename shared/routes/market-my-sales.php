@@ -76,4 +76,4 @@ ob_start();
   <?php endif; ?>
 </section>
 <?php
-yolotask_render_app($user, 'My Sales', (string) ob_get_clean(), 'marketplace');
+yolotask_render_app($user, 'My Sales', (string) ob_get_clean(), 'my-sales');

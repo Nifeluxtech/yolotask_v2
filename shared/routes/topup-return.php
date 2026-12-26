@@ -61,4 +61,4 @@ ob_start();
 </div>
 <?php if ($waiting): ?><script>setTimeout(function () { location.reload(); }, 10000);</script><?php endif; ?>
 <?php
-yolotask_render_app($user, 'Top-up status', (string) ob_get_clean(), 'wallet');
+yolotask_render_app($user, 'Top-up status', (string) ob_get_clean(), 'topup');

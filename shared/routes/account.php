@@ -73,12 +73,71 @@ $csrfField = '<input type="hidden" name="_csrf" value="' . h($csrf) . '">';
 ob_start();
 ?>
 <div class="account-grid">
+  <?php if ($isStaff): ?>
   <nav class="card account-jump" aria-label="Account sections">
     <a href="#profile"><?= yolotask_nav_icon('user') ?><span>Profile</span></a>
     <a href="#password"><?= yolotask_nav_icon('shield') ?><span>Password</span></a>
     <a href="#devices"><?= yolotask_nav_icon('inbox') ?><span>Devices</span></a>
-    <?php if (!$isStaff): ?><a href="notifications.php#settings"><?= yolotask_nav_icon('bell') ?><span>Alerts</span></a><a href="referrals.php"><?= yolotask_nav_icon('sparkle') ?><span>Referrals</span></a><a href="#danger"><?= yolotask_nav_icon('logout') ?><span>Close</span></a><?php endif; ?>
   </nav>
+  <?php else:
+    // YOLOTASK 2027 Profile hub: every earner/advertiser page that is not in the bottom bar is reachable from here.
+    $mainUrl = yolotask_portal_url('main');
+    $menuRow = static fn (string $url, string $icon, string $label, string $hint = '', string $extra = ''): string =>
+        '<li><a href="' . h($url) . '"' . $extra . '><span class="menu-icon">' . yolotask_nav_icon($icon) . '</span><span class="menu-text">' . h($label)
+        . ($hint !== '' ? '<small>' . h($hint) . '</small>' : '') . '</span><span class="menu-chevron">' . yolotask_nav_icon('chevron-right') . '</span></a></li>';
+    $groups = [
+        'Account' => [
+            ['#profile', 'user', 'Personal information', 'Name, email and phone'],
+            ['bank-account.php', 'bank', 'Bank account', 'Where withdrawals are paid'],
+            ['#password', 'lock', 'Password and security', 'Change your password'],
+            ['#devices', 'shield', 'Login sessions', count($devices) . ' signed-in device' . (count($devices) === 1 ? '' : 's')],
+            ['notifications.php#settings', 'bell', 'Notification settings', 'Inbox and email alerts'],
+        ],
+        $role === 'advertiser' ? 'Business' : 'Earning' => $role === 'advertiser' ? [
+            ['jobs.php', 'briefcase', 'Jobs', 'Multi-step jobs you posted'],
+            ['marketplace.php', 'bag', 'Marketplace', 'Browse products'],
+            ['my-products.php', 'store', 'My products', ''],
+            ['my-sales.php', 'receipt', 'My sales', ''],
+            ['topup.php', 'plus', 'Top up wallet', ''],
+            ['referrals.php', 'gift', 'Referrals', 'Invite and earn'],
+        ] : [
+            ['submissions.php', 'inbox', 'My work', 'Submissions and their status'],
+            ['tasks.php', 'tasks', 'Quick tasks', 'Short social tasks'],
+            ['referrals.php', 'gift', 'Referrals', 'Invite and earn'],
+            ['leaderboard.php', 'trophy', 'Leaderboard', 'Top workers and referrers'],
+            ['levels.php', 'sparkle', 'Levels', 'Benefits and your progress'],
+            ['activate.php', 'check-circle', 'Account activation', 'Status and receipt'],
+            ['my-products.php', 'store', 'My products', 'Products you resell'],
+            ['my-sales.php', 'receipt', 'My sales', ''],
+        ],
+        'Help and legal' => [
+            ['mailto:support@nifelux.com', 'help', 'Help and support', 'support@nifelux.com'],
+            [$mainUrl . '/terms.php', 'doc', 'Terms of service', ''],
+            [$mainUrl . '/privacy.php', 'shield', 'Privacy policy', ''],
+            [$mainUrl . '/refunds.php', 'refund', 'Refund policy', ''],
+        ],
+    ];
+  ?>
+  <section class="card profile-head" aria-label="Your profile">
+    <span class="avatar avatar-xl" aria-hidden="true"><?= h(strtoupper(mb_substr(trim((string) $user['display_name']) !== '' ? trim((string) $user['display_name']) : 'Y', 0, 1))) ?></span>
+    <div>
+      <h2><?= h((string) $user['display_name']) ?></h2>
+      <p class="text-faint"><?= h((string) $user['email']) ?></p>
+      <div class="profile-tags"><span class="badge badge-info"><?= h(ucfirst($role)) ?></span><span class="badge <?= $verified ? 'badge-success' : 'badge-warning' ?>"><?= $verified ? 'Email verified' : 'Email not verified' ?></span></div>
+    </div>
+  </section>
+  <?php foreach ($groups as $title => $rows): $gid = 'menu-' . strtolower((string) preg_replace('/[^a-z]+/i', '-', $title)); ?>
+  <nav class="card menu-group" aria-labelledby="<?= h($gid) ?>">
+    <h2 id="<?= h($gid) ?>"><?= h($title) ?></h2>
+    <ul class="menu-list"><?php foreach ($rows as [$u, $i, $l, $hint]): ?><?= $menuRow($u, $i, $l, $hint) ?><?php endforeach; ?></ul>
+  </nav>
+  <?php endforeach; ?>
+  <div class="card menu-group">
+    <ul class="menu-list">
+      <li><form method="post" action="logout.php"><input type="hidden" name="_csrf" value="<?= h($csrf) ?>"><button type="submit" class="is-danger"><span class="menu-icon"><?= yolotask_nav_icon('logout') ?></span><span class="menu-text">Sign out</span></button></form></li>
+    </ul>
+  </div>
+  <?php endif; ?>
 
   <section class="card" id="profile" aria-labelledby="profile-title">
     <div class="card-header"><h2 id="profile-title">Profile</h2><span class="badge <?= $verified ? 'badge-success' : 'badge-warning' ?>"><?= $verified ? 'Email verified' : 'Email not verified' ?></span></div>
@@ -153,4 +212,4 @@ ob_start();
   <?php endif; ?>
 </div>
 <?php
-yolotask_render_app($user, 'Account', (string) ob_get_clean(), 'account');
+yolotask_render_app($user, $isStaff ? 'Account' : 'Profile', (string) ob_get_clean(), 'account');

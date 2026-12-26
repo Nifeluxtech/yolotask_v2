@@ -134,6 +134,7 @@ ob_start();
     <?php if ($required): ?>
     <section class="card activation-offer" aria-labelledby="unlock-title" data-activation-offer>
       <div class="card-header"><h2 id="unlock-title">Activate your account</h2><span class="badge badge-info">One-time <?= h(yolotask_money($fee)) ?></span></div>
+      <div class="price-tag"><strong><?= h(yolotask_money($fee)) ?></strong><span class="text-sm text-faint">one-time activation fee</span></div>
       <p>Activate your account with <?= h(yolotask_money($fee)) ?> to access tasks.</p>
       <p class="text-sm">This one-time activation, system and security fee covers setting up your earner account, account verification and fraud checks, payout security and the upkeep of the YOLOTASK platform.</p>
       <ul class="activation-points text-sm">
@@ -174,4 +175,4 @@ ob_start();
 </div>
 <?php if ($waiting): ?><script>setTimeout(function () { location.reload(); }, 10000);</script><?php endif; ?>
 <?php
-yolotask_render_app($user, 'Account activation', (string) ob_get_clean(), 'tasks');
+yolotask_render_app($user, 'Account activation', (string) ob_get_clean(), 'activate');

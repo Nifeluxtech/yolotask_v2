@@ -43,19 +43,19 @@ ob_start();
 <div class="wallet-grid">
   <?php if (!$configured): ?><?= yolotask_payments_unavailable_card($isEarner ? 'Withdrawals' : 'Wallet top-ups') ?><?php endif; ?>
 
-  <section class="card card-glow dash-hero" aria-labelledby="balance-title">
-    <p class="text-xs fw-bold text-primary" id="balance-title"><?= $isEarner ? 'AVAILABLE TO WITHDRAW' : 'AVAILABLE TO SPEND' ?></p>
+  <section class="balance-card" aria-labelledby="balance-title">
+    <p class="balance-label" id="balance-title"><?= $isEarner ? 'Available to withdraw' : 'Available to spend' ?></p>
     <div class="wallet-balance"><span class="amount" data-balance><?= h(yolotask_money($wallet['available_kobo'])) ?></span></div>
-    <div class="wallet-sub">
-      <span>On hold <strong><?= h(yolotask_money($wallet['held_kobo'])) ?></strong></span>
-      <span>Currency <strong>NGN</strong></span>
-    </div>
-    <div class="hero-actions">
+    <dl class="balance-split">
+      <div><dt>On hold</dt><dd><?= h(yolotask_money($wallet['held_kobo'])) ?></dd></div>
+      <div><dt>Currency</dt><dd>NGN</dd></div>
+    </dl>
+    <div class="balance-actions">
       <?php if ($isEarner): ?>
-        <a class="btn btn-primary btn-sm" href="withdraw.php">Withdraw</a>
-        <a class="btn btn-secondary btn-sm" href="bank-account.php"><?= $bank ? 'Bank account' : 'Add bank account' ?></a>
+        <a class="btn btn-primary" href="withdraw.php"><?= yolotask_nav_icon('arrow-up-right') ?>Withdraw</a>
+        <a class="btn btn-secondary" href="bank-account.php"><?= yolotask_nav_icon('bank') ?><?= $bank ? 'Bank account' : 'Add bank account' ?></a>
       <?php else: ?>
-        <a class="btn btn-primary btn-sm" href="topup.php">Top up wallet</a>
+        <a class="btn btn-primary" href="topup.php"><?= yolotask_nav_icon('plus') ?>Top up wallet</a>
       <?php endif; ?>
     </div>
   </section>
@@ -82,11 +82,11 @@ ob_start();
       <ul class="tx-list">
         <?php foreach ($recent as $r): ?>
           <li class="tx-row">
-            <span class="tx-icon"><?= yolotask_nav_icon($isEarner ? 'logout' : 'login') ?></span>
+            <span class="tx-icon <?= $isEarner ? 'is-out' : 'is-in' ?>"><?= yolotask_nav_icon($isEarner ? 'arrow-up-right' : 'arrow-down-left') ?></span>
             <div class="tx-meta">
               <?php if ($isEarner): ?>
                 <strong>To <?= h((string) $r['bank_name']) ?> ••••<?= h(substr((string) $r['account_number'], -4)) ?></strong>
-                <span class="text-xs text-faint"><?= h(yolotask_wat((string) $r['created_at'])) ?><?= (int) ($r['fee_kobo'] ?? 0) > 0 ? ' · fee ' . h(yolotask_money($r['fee_kobo'])) . ' (' . h(\YoloTask\Money\Fees::percent((int) $r['fee_bps'])) . ')' . (in_array($r['status'], ['rejected', 'failed'], true) ? ', returned' : ', you receive ' . h(yolotask_money((int) $r['amount_kobo'] - (int) $r['fee_kobo']))) : '' ?><?= $r['status'] === 'rejected' && $r['reject_reason'] ? ' · ' . h((string) $r['reject_reason']) : '' ?></span>
+                <span class="text-xs text-faint"><span class="tx-ref">#W<?= (int) $r['id'] ?></span> · <?= h(yolotask_wat((string) $r['created_at'])) ?><?= (int) ($r['fee_kobo'] ?? 0) > 0 ? ' · fee ' . h(yolotask_money($r['fee_kobo'])) . ' (' . h(\YoloTask\Money\Fees::percent((int) $r['fee_bps'])) . ')' . (in_array($r['status'], ['rejected', 'failed'], true) ? ', returned' : ', you receive ' . h(yolotask_money((int) $r['amount_kobo'] - (int) $r['fee_kobo']))) : '' ?><?= $r['status'] === 'rejected' && $r['reject_reason'] ? ' · ' . h((string) $r['reject_reason']) : '' ?></span>
               <?php else: ?>
                 <strong><a href="topup-return.php?o=<?= h(rawurlencode((string) $r['order_sn'])) ?>">Top-up <?= h((string) $r['order_sn']) ?></a></strong>
                 <span class="text-xs text-faint"><?= h(yolotask_wat((string) $r['created_at'])) ?></span>
@@ -107,8 +107,8 @@ ob_start();
       <ul class="tx-list">
         <?php foreach ($history['rows'] as $e): $in = (string) $e['direction'] === 'credit'; ?>
           <li class="tx-row">
-            <span class="tx-icon"><?= yolotask_nav_icon($in ? 'login' : 'logout') ?></span>
-            <div class="tx-meta"><strong><a href="receipt.php?id=<?= (int) $e['id'] ?>"><?= h(Wallet::entryLabel($e)) ?></a></strong><span class="text-xs text-faint"><?= h(yolotask_wat((string) $e['created_at'])) ?></span></div>
+            <span class="tx-icon <?= $in ? 'is-in' : 'is-out' ?>"><?= yolotask_nav_icon($in ? 'arrow-down-left' : 'arrow-up-right') ?></span>
+            <div class="tx-meta"><strong><a href="receipt.php?id=<?= (int) $e['id'] ?>"><?= h(Wallet::entryLabel($e)) ?></a></strong><span class="text-xs text-faint"><span class="tx-ref">#<?= (int) $e['id'] ?></span> · <?= h(yolotask_wat((string) $e['created_at'])) ?> · Completed</span></div>
             <div class="tx-amount"><span class="<?= $in ? 'tx-in' : 'tx-out' ?>"><?= $in ? '+' : '−' ?><?= h(yolotask_money($e['amount_kobo'])) ?></span><span class="text-xs text-faint">Balance <?= h(yolotask_money($e['balance_after_kobo'])) ?></span></div>
           </li>
         <?php endforeach; ?>

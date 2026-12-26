@@ -123,15 +123,25 @@ ob_start();
 
   <section class="card" aria-labelledby="wd-title">
     <div class="card-header"><h2 id="wd-title">Withdraw to your bank</h2><span class="badge badge-info"><?= $isAdvertiser ? 'Withdrawable' : 'Available' ?> <?= h(yolotask_money($withdrawable)) ?></span></div>
+    <?php $wdStep = $bank === null ? 2 : ($preview !== null ? 3 : 1); ?>
+    <ol class="stepper" style="--steps:4" aria-label="Withdrawal steps">
+      <?php foreach (['Amount', 'Bank', 'Review', 'Confirm'] as $i => $label): $n = $i + 1; ?>
+        <li class="<?= $n < $wdStep || ($n === 2 && $bank !== null) ? 'is-done' : ($n === $wdStep ? 'is-current' : '') ?>"<?= $n === $wdStep ? ' aria-current="step"' : '' ?>><span><?= $n ?>. <?= h($label) ?></span></li>
+      <?php endforeach; ?>
+    </ol>
     <?php if ($isAdvertiser): ?><p class="text-sm text-faint" data-marketplace-withdraw>Advertisers can withdraw marketplace sales earnings only. Money you deposited for campaigns stays in your wallet for campaigns.</p><?php endif; ?>
     <?php if ($bank === null): ?>
       <div class="empty-state"><p class="text-faint">Add the bank account you want to be paid into first.</p><a class="btn btn-primary" href="bank-account.php">Add bank account</a></div>
     <?php else: ?>
-      <p class="text-sm">Paying into <strong><?= h((string) $bank['bank_name']) ?></strong> ••••<?= h(substr((string) $bank['account_number'], -4)) ?> · <?= h((string) $bank['account_name']) ?> <a class="text-sm" href="bank-account.php">Change</a></p>
+      <div class="tx-row bank-pick">
+        <span class="tx-icon"><?= yolotask_nav_icon('bank') ?></span>
+        <div class="tx-meta"><strong><?= h((string) $bank['bank_name']) ?> ••••<?= h(substr((string) $bank['account_number'], -4)) ?></strong><span class="text-xs text-faint"><?= h((string) $bank['account_name']) ?></span></div>
+        <a class="btn btn-ghost btn-sm" href="bank-account.php">Change</a>
+      </div>
       <?php if ($preview !== null): ?>
         <div class="stack wd-preview" data-withdraw-preview aria-live="polite">
           <?php if ($previewError !== null): ?><div class="notice-card notice-warning" role="alert" data-fee-changed><span class="verify-icon"><?= yolotask_nav_icon('bell') ?></span><div><strong>The fee changed</strong><p class="text-sm text-faint"><?= h($previewError) ?></p></div></div><?php endif; ?>
-          <dl class="receipt-list">
+          <dl class="receipt-list review-summary">
             <div><dt>Withdrawal amount</dt><dd data-preview-amount><?= h(yolotask_money($preview['amount'])) ?></dd></div>
             <div><dt>Fee (<?= h(Fees::percent((int) $preview['bps'])) ?><?= $preview['from_level'] ? ', ' . h((string) $preview['level_name']) . ' level' : '' ?>)</dt><dd data-preview-fee>− <?= h(yolotask_money($preview['fee'])) ?></dd></div>
             <div><dt><strong>You will receive</strong></dt><dd><strong data-preview-net><?= h(yolotask_money($preview['net'])) ?></strong></dd></div>

@@ -93,4 +93,4 @@ ob_start();
   <p class="text-center text-sm"><a href="wallet.php">Back to wallet</a></p>
 </div>
 <?php
-yolotask_render_app($user, 'Top up', (string) ob_get_clean(), 'wallet');
+yolotask_render_app($user, 'Top up', (string) ob_get_clean(), 'topup');

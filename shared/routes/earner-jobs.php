@@ -47,22 +47,14 @@ ob_start();
   <?php elseif (!$enabled): ?>
     <section class="card"><div class="empty-state"><p class="text-faint">Jobs are paused right now. Check back soon.</p></div></section>
   <?php else: ?>
-    <section class="card" aria-labelledby="oj-title">
-      <div class="card-header"><h2 id="oj-title">Open jobs</h2><span class="badge badge-info"><?= number_format($open['total']) ?></span></div>
+    <section aria-labelledby="oj-title">
+      <div class="section-head"><h2 id="oj-title">Open jobs <span class="badge badge-info"><?= number_format($open['total']) ?></span></h2><a href="tasks.php">Quick tasks</a></div>
       <p class="text-sm text-faint">Jobs have several steps and take longer than tasks. Read every step before you start: starting holds a slot for you and starts the timer.</p>
       <?php if ($open['rows'] === []): ?>
-        <div class="empty-state"><p class="text-faint">No open jobs right now. New ones appear here as advertisers post them.</p></div>
+        <div class="card empty-state"><span class="empty-icon"><?= yolotask_nav_icon('briefcase') ?></span><p class="text-faint">No open jobs right now. New ones appear here as advertisers post them.</p><a class="btn btn-secondary btn-sm" href="tasks.php">Browse quick tasks</a></div>
       <?php else: ?>
-        <ul class="tx-list">
-          <?php foreach ($open['rows'] as $j): $free = Jobs::freeSlots($j); ?>
-            <li class="tx-row task-row" data-job="<?= (int) $j['id'] ?>">
-              <span class="tx-icon"><?= yolotask_nav_icon('briefcase') ?></span>
-              <div class="tx-meta"><strong><a href="job.php?id=<?= (int) $j['id'] ?>"><?= h((string) $j['title']) ?></a></strong>
-                <span><?= yolotask_job_mode($j) ?> <?= yolotask_job_system_badge($j) ?></span>
-                <span class="text-xs text-faint"><?= (int) $j['step_count'] ?> steps · <?= h(Jobs::hoursLabel((int) $j['time_limit_hours'])) ?> to finish · <?= number_format($free) ?> slot<?= $free === 1 ? '' : 's' ?> left</span></div>
-              <div class="tx-amount"><span class="tx-in">+<?= h(yolotask_money($j['earner_kobo'])) ?></span><a class="btn btn-secondary btn-sm" href="job.php?id=<?= (int) $j['id'] ?>">View</a></div>
-            </li>
-          <?php endforeach; ?>
+        <ul class="job-list">
+          <?php foreach ($open['rows'] as $j): ?><?= yolotask_job_card($j, yolotask_job_system_badge($j)) ?><?php endforeach; ?>
         </ul>
         <?= yolotask_pager($open, static fn (int $p): string => 'jobs.php?page=' . $p) ?>
       <?php endif; ?>

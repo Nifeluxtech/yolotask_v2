@@ -172,4 +172,4 @@ ob_start();
 })();
 </script>
 <?php
-yolotask_render_app($user, $draft ? 'Edit campaign' : 'New campaign', (string) ob_get_clean(), 'campaigns');
+yolotask_render_app($user, $draft ? 'Edit campaign' : 'New campaign', (string) ob_get_clean(), $draft ? 'campaigns' : 'create');

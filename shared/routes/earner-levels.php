@@ -64,4 +64,4 @@ ob_start();
   </ul>
 </section>
 <?php
-yolotask_render_app($user, 'Levels', (string) ob_get_clean(), 'home');
+yolotask_render_app($user, 'Levels', (string) ob_get_clean(), 'levels');

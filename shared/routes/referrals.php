@@ -19,6 +19,10 @@ try {
     $data = Referrals::forReferrer($pdo, $userId);
     $enabled = Referrals::enabled($pdo);
     $bps = Referrals::commissionBps($pdo);
+    // Read-only: how many invited people activated (paid activation bonuses), for the summary.
+    $actCount = $pdo->prepare("SELECT COUNT(*) FROM referral_payouts WHERE referrer_user_id = :u AND kind = 'activation' AND status = 'paid'");
+    $actCount->execute(['u' => $userId]);
+    $activatedCount = (int) $actCount->fetchColumn();
 } catch (Throwable $e) {
     Logger::error('referrals.load_failed', ['exception' => get_class($e), 'message' => $e->getMessage()]);
     yolotask_error_page(500);
@@ -37,16 +41,18 @@ ob_start();
   <section class="card" role="status"><p class="text-sm text-faint">Referral rewards are paused right now. Your link still works, and anything your referrals earn will be paid when rewards resume.</p></section>
 <?php endif; ?>
 
-<section class="card card-glow dash-hero" aria-labelledby="ref-title">
-  <p class="text-xs fw-bold text-primary" id="ref-title">INVITE AND EARN</p>
+<section class="balance-card" aria-labelledby="ref-title">
+  <p class="balance-label" id="ref-title">Referral earnings</p>
   <div class="wallet-balance"><span class="amount"><?= h(yolotask_money($total)) ?></span></div>
-  <div class="wallet-sub">
-    <span>Referrals <strong><?= number_format(count($data['referees'])) ?></strong></span>
-    <?php if ($data['activation_total'] > 0 || $activationBonus > 0): ?><span>Activations <strong><?= h(yolotask_money($data['activation_total'])) ?></strong></span><?php endif; ?>
-    <span>Milestones <strong><?= h(yolotask_money($data['milestone_total'])) ?></strong></span>
-    <span>Commission <strong><?= h(yolotask_money($data['commission_total'])) ?></strong></span>
-  </div>
-  <p class="text-sm text-faint">Your code is <strong class="ref-code"><?= h($links['code']) ?></strong>. Rewards go straight to your wallet balance.</p>
+  <dl class="balance-split">
+    <div><dt>Invited</dt><dd><?= number_format(count($data['referees'])) ?></dd></div>
+    <div><dt>Activated</dt><dd><?= number_format($activatedCount) ?></dd></div>
+    <?php if ($data['activation_total'] > 0 || $activationBonus > 0): ?><div><dt>Activation bonuses</dt><dd><?= h(yolotask_money($data['activation_total'])) ?></dd></div><?php endif; ?>
+    <div><dt>Milestones</dt><dd><?= h(yolotask_money($data['milestone_total'])) ?></dd></div>
+    <div><dt>Commission</dt><dd><?= h(yolotask_money($data['commission_total'])) ?></dd></div>
+    <div><dt>Your code</dt><dd class="ref-code"><?= h($links['code']) ?></dd></div>
+  </dl>
+  <?php if ($activationBonus > 0): ?><p class="text-sm" style="margin:14px 0 0">Earn <strong><?= h(yolotask_money($activationBonus)) ?></strong> for every friend who activates. Rewards go straight to your wallet.</p><?php endif; ?>
 </section>
 
 <div class="grid grid-2 dash-panels">
@@ -60,6 +66,13 @@ ob_start();
       <div class="field">
         <label class="label" for="link-advertiser">Invite advertisers</label>
         <div class="copy-field"><input class="input" id="link-advertiser" type="text" readonly value="<?= h($links['advertiser']) ?>"><button type="button" class="btn btn-secondary btn-sm" data-copy="#link-advertiser">Copy</button></div>
+      </div>
+      <?php $shareText = 'Join me on YOLOTASK and earn from simple digital tasks: ' . $links['earner']; ?>
+      <div class="share-row" aria-label="Share your earner link">
+        <a class="btn btn-outline btn-sm" href="https://wa.me/?text=<?= h(rawurlencode($shareText)) ?>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a class="btn btn-outline btn-sm" href="https://t.me/share/url?url=<?= h(rawurlencode($links['earner'])) ?>&amp;text=<?= h(rawurlencode('Join me on YOLOTASK')) ?>" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a class="btn btn-outline btn-sm" href="https://twitter.com/intent/tweet?text=<?= h(rawurlencode($shareText)) ?>" target="_blank" rel="noopener noreferrer">X</a>
+        <?php if ($role === 'earner'): ?><a class="btn btn-ghost btn-sm" href="leaderboard.php?board=referrers">Referral leaderboard</a><?php endif; ?>
       </div>
     </div>
   </section>

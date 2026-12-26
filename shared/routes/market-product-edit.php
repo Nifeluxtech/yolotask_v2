@@ -168,4 +168,4 @@ ob_start();
 </form>
 </div>
 <?php
-yolotask_render_app($user, $pageTitle, (string) ob_get_clean(), 'marketplace');
+yolotask_render_app($user, $pageTitle, (string) ob_get_clean(), 'my-products');

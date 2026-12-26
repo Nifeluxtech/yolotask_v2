@@ -125,3 +125,28 @@ function yolotask_job_decision_forms(string $action, string $hidden, array $a, a
         . '<div class="field"><label class="label" for="reason">Reason (the earner sees it)</label><input class="input" id="reason" name="reason" minlength="3" maxlength="255" required></div>'
         . '<button class="btn btn-danger-outline" type="submit" data-confirm="Reject this submission? The earner is not paid and may appeal to a YOLOTASK reviewer.">Reject</button></form></details>';
 }
+
+/**
+ * YOLOTASK 2027 job card (earner Jobs list and dashboard): title, reward, type
+ * (online/offline, YOLOTASK), time limit, slots left and the proof it needs,
+ * all from the existing job row (Jobs::SELECT).
+ */
+function yolotask_job_card(array $j, ?string $systemBadge = null): string
+{
+    $free = Jobs::freeSlots($j);
+    $steps = (int) $j['step_count'];
+    $url = 'job.php?id=' . (int) $j['id'];
+    return '<li class="job-card" data-job="' . (int) $j['id'] . '">'
+        . '<div class="job-card-head"><span class="tx-icon">' . yolotask_nav_icon('briefcase') . '</span><div>'
+        . '<h3><a href="' . h($url) . '">' . h((string) $j['title']) . '</a></h3>'
+        . '<div class="job-tags">' . yolotask_job_mode($j) . ' ' . ($systemBadge ?? yolotask_job_system_badge($j)) . '</div></div>'
+        . '<span class="job-reward" aria-label="Reward">+' . h(yolotask_money($j['earner_kobo'])) . '</span></div>'
+        . '<dl class="job-facts">'
+        . '<div><dt>Time limit</dt><dd>' . h(Jobs::hoursLabel((int) $j['time_limit_hours'])) . '</dd></div>'
+        . '<div><dt>Steps</dt><dd>' . number_format($steps) . '</dd></div>'
+        . '<div><dt>Availability</dt><dd>' . ($free > 0 ? number_format($free) . ' slot' . ($free === 1 ? '' : 's') . ' left' : 'Full') . '</dd></div>'
+        . '</dl>'
+        . '<div class="job-card-foot"><span class="text-xs">' . yolotask_nav_icon('shield') . 'Proof required for every step</span>'
+        . '<a class="btn btn-secondary btn-sm" href="' . h($url) . '">View job</a></div>'
+        . '</li>';
+}

@@ -285,6 +285,11 @@ if ($role === 'admin') {
     }
 }
 
+// YOLOTASK 2027: the earner portal gets its own app-style dashboard (same data, new layout).
+if ($role === 'earner') {
+    require __DIR__ . '/earner-dashboard-view.php';
+}
+
 ob_start();
 ?>
 <?php if (!$isStaff && !$verified): ?>
