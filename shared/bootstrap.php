@@ -183,6 +183,9 @@ function yolotask_nav_icon(string $id): string
         'receipt'   => '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
         'eye'       => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
         'settings'  => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+        'tool'      => '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/>',
+        'list'      => '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+        'activity'  => '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
         'mail'      => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
     ];
 
@@ -343,6 +346,96 @@ function yolotask_portal_nav(string $active): array
     return $items;
 }
 
+/**
+ * YOLOTASK 2027: grouped desktop sidebar for the staff portals (admin, reviewer).
+ * Links only pages that exist in apps/<portal>/public. The active link is the
+ * current script (plus the users.php role filter). Counts reuse the same
+ * read-only queries as the in-page section tabs; any failure just drops them.
+ * Returns [section title => [[label, url, icon, active, count], ...]].
+ */
+function yolotask_staff_sections(): array
+{
+    $role = yolotask_role();
+    if (!in_array($role, ['admin', 'reviewer'], true)) return [];
+    $script = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+    $userRole = is_string($_GET['role'] ?? null) ? (string) $_GET['role'] : '';
+    $counts = [];
+    try {
+        $pdo = \YoloTask\Core\Database::connection();
+        if ($role === 'admin') {
+            $counts['withdrawals.php'] = (int) $pdo->query("SELECT COUNT(*) FROM withdrawals WHERE status = 'pending_review'")->fetchColumn();
+            $counts['campaigns.php'] = (int) $pdo->query("SELECT COUNT(*) FROM campaigns WHERE status = 'pending_approval'")->fetchColumn();
+            $counts['payments.php'] = \YoloTask\Payments\PaymentReview::openCount($pdo);
+            $counts['appeals.php'] = \YoloTask\Tasks\Appeals::openCount($pdo);
+        } else {
+            $counts['appeals.php'] = \YoloTask\Tasks\Appeals::openCount($pdo);
+            $counts['job-appeals.php'] = \YoloTask\Jobs\JobAppeals::openCount($pdo);
+            $counts['stale.php'] = \YoloTask\Tasks\StaleQueue::count($pdo);
+            $counts['job-reviews.php'] = \YoloTask\Jobs\SystemReviews::count($pdo);
+        }
+    } catch (Throwable) {
+    }
+    // [label, url, icon, scripts that light it up]
+    $map = $role === 'admin' ? [
+        'Overview' => [['Overview', 'dashboard.php', 'home', ['dashboard.php']]],
+        'People' => [
+            ['All users', 'users.php', 'users', ['users.php']],
+            ['Earners', 'users.php?role=earner', 'user', []],
+            ['Advertisers', 'users.php?role=advertiser', 'megaphone', []],
+        ],
+        'Work' => [
+            ['Jobs', 'jobs.php', 'briefcase', ['jobs.php']],
+            ['Campaigns', 'campaigns.php', 'megaphone', ['campaigns.php', 'campaign.php']],
+            ['YOLOTASK tasks', 'platform-tasks.php', 'tasks', ['platform-tasks.php']],
+            ['Submissions', 'submissions.php', 'inbox', ['submissions.php']],
+            ['Appeals', 'appeals.php', 'shield', ['appeals.php']],
+            ['Account activation', 'activation.php', 'check-circle', ['activation.php']],
+        ],
+        'Money' => [
+            ['Wallets', 'wallets.php', 'wallet', ['wallets.php']],
+            ['Ledger', 'transactions.php', 'receipt', ['transactions.php']],
+            ['Withdrawals', 'withdrawals.php', 'arrow-up-right', ['withdrawals.php']],
+            ['Deposits & payments', 'payments.php', 'arrow-down-left', ['payments.php']],
+            ['Reports', 'reports.php', 'chart', ['reports.php']],
+        ],
+        'Growth' => [
+            ['Referrals', 'referrals.php', 'gift', ['referrals.php']],
+            ['Earner levels', 'levels.php', 'sparkle', ['levels.php']],
+            ['Leaderboard', 'leaders.php', 'trophy', ['leaders.php']],
+            ['Marketplace', 'marketplace.php', 'store', ['marketplace.php']],
+            ['Broadcasts', 'announcements.php', 'bell', ['announcements.php']],
+        ],
+        'Settings' => [
+            ['Task settings', 'task-settings.php', 'settings', ['task-settings.php']],
+            ['Platforms & prices', 'catalog.php', 'layers', ['catalog.php']],
+            ['Payment settings', 'payment-settings.php', 'card', ['payment-settings.php']],
+            ['Maintenance', 'maintenance.php', 'tool', ['maintenance.php']],
+            ['My account', 'account.php', 'user', ['account.php']],
+        ],
+    ] : [
+        'Overview' => [['Overview', 'dashboard.php', 'home', ['dashboard.php']]],
+        'Review queues' => [
+            ['Appeals', 'appeals.php', 'shield', ['appeals.php', 'appeal.php']],
+            ['Job appeals', 'job-appeals.php', 'briefcase', ['job-appeals.php', 'job-appeal.php']],
+            ['Stale & YOLOTASK proofs', 'stale.php', 'inbox', ['stale.php']],
+            ['YOLOTASK jobs', 'job-reviews.php', 'tasks', ['job-reviews.php', 'job-review.php']],
+        ],
+        'You' => [
+            ['My decisions', 'history.php', 'list', ['history.php']],
+            ['My account', 'account.php', 'user', ['account.php']],
+        ],
+    ];
+    $out = [];
+    foreach ($map as $section => $links) {
+        foreach ($links as [$label, $url, $icon, $scripts]) {
+            $active = in_array($script, $scripts, true) && !($script === 'users.php' && $userRole !== '');
+            if ($script === 'users.php' && str_contains($url, 'role=')) $active = $url === 'users.php?role=' . $userRole;
+            $out[$section][] = ['label' => $label, 'url' => $url, 'icon' => $icon, 'active' => $active, 'count' => (int) ($counts[$url] ?? 0)];
+        }
+    }
+    return $out;
+}
+
 /** Render a signed-in page through the authenticated layout. */
 function yolotask_render_app(array $user, string $pageTitle, string $contentHtml, string $activeNav): never
 {
@@ -352,6 +445,7 @@ function yolotask_render_app(array $user, string $pageTitle, string $contentHtml
     $userDisplayName = (string) ($user['display_name'] ?? '');
     $logoutCsrfToken = \YoloTask\Security\Csrf::token();
     $navItems = yolotask_portal_nav($activeNav);
+    $staffSections = yolotask_staff_sections();
     // Phase 6: notification bell and live announcements (earner and advertiser portals).
     $showBell = in_array(yolotask_role(), ['earner', 'advertiser'], true);
     $unreadCount = 0;
