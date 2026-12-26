@@ -207,6 +207,47 @@
     });
   }
 
+  /* ---------- Password strength guidance (register / reset; guidance only, the server rules decide) ----------
+     <div data-pw-meter="password" data-pw-confirm="password_confirmation" data-pw-min="12" hidden> next to the fields.
+     Nothing is sent anywhere; the meter only reads the field as it is typed. */
+  function initPasswordStrength() {
+    document.querySelectorAll('[data-pw-meter]').forEach(function (meter) {
+      var input = document.getElementById(meter.getAttribute('data-pw-meter'));
+      if (!input) return;
+      var confirm = document.getElementById(meter.getAttribute('data-pw-confirm') || '');
+      var min = parseInt(meter.getAttribute('data-pw-min'), 10) || 12;
+      var bar = meter.querySelector('[data-pw-bar]'), label = meter.querySelector('[data-pw-label]');
+      var rules = meter.querySelectorAll('[data-pw-rule]');
+      var match = document.querySelector('[data-pw-match]');
+      var names = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'];
+      meter.hidden = false;
+      function score(v) {
+        var checks = { length: v.length >= min, mix: /[a-z]/.test(v) && /[A-Z]/.test(v), number: /\d/.test(v), symbol: /[^A-Za-z0-9]/.test(v) };
+        rules.forEach(function (li) { var ok = !!checks[li.getAttribute('data-pw-rule')]; li.classList.toggle('is-met', ok); li.setAttribute('aria-label', li.textContent.trim() + (ok ? ' (done)' : '')); });
+        if (!checks.length) return 0;
+        var n = 1 + (checks.mix ? 1 : 0) + (checks.number ? 1 : 0) + (checks.symbol ? 1 : 0);
+        if (v.length >= min + 4 && n < 4) n += 1;
+        return Math.min(4, n);
+      }
+      function update() {
+        var v = input.value, s = v === '' ? -1 : score(v);
+        meter.setAttribute('data-score', String(s));
+        bar.style.width = s < 0 ? '0%' : (s === 0 ? '12%' : (s * 25) + '%');
+        label.textContent = s < 0 ? 'Strength shows as you type.' : names[s] + (s === 0 ? ' — at least ' + min + ' characters' : '');
+        if (match && confirm) {
+          var c = confirm.value;
+          match.hidden = c === '';
+          var same = c !== '' && c === v;
+          match.textContent = same ? 'Passwords match.' : 'Passwords do not match yet.';
+          match.className = 'pw-match ' + (same ? 'is-ok' : 'is-off');
+        }
+      }
+      input.addEventListener('input', update);
+      if (confirm) confirm.addEventListener('input', update);
+      update();
+    });
+  }
+
   /* ---------- Active bottom nav ---------- */
   function initActiveNav() {
     if (document.querySelector('.bottom-nav a.active')) return; /* server already marked it */
@@ -311,6 +352,7 @@
   /* ---------- Boot ---------- */
   function boot() {
     initPasswordToggles();
+    initPasswordStrength();
     initHeaderScroll();
     initServerToasts();
     initPageTransitions();
