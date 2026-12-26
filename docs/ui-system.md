@@ -40,8 +40,8 @@ Icons are inline Lucide-style SVGs (24px grid, 2px stroke) from `yolotask_nav_ic
 | --- | --- | --- |
 | Earner | Home (`dashboard.php`), Jobs (`jobs.php`), Market (`marketplace.php`), Wallet (`wallet.php`), Profile (`account.php`) | Tasks, My work, Referrals, Notifications, Leaderboard, Levels, My products, My sales, Bank account |
 | Advertiser | Overview (`dashboard.php`), Campaigns (`campaigns.php`), Create (`campaign-new.php`), Wallet (`wallet.php`), Profile (`account.php`) | Jobs, Marketplace, Referrals, Notifications, My products, My sales, Bank account, Top up |
-| Reviewer | Home, Appeals, Stale, Account (+ Sign out on phones) | — |
-| Admin | Home, Users, Tasks, Money, Account (+ Sign out on phones) | — |
+| Reviewer | Home, Appeals, Stale, Account (+ Sign out on phones) | Desktop sidebar sections from `yolotask_staff_sections()`: Overview · Review queues (Appeals, Job appeals, Stale & YOLOTASK proofs, YOLOTASK jobs) · You (My decisions, My account) |
+| Admin | Home, Users, Tasks, Money, Account (+ Sign out on phones) | Desktop sidebar sections: Overview · People (All users, Earners, Advertisers) · Work (Jobs, Campaigns, YOLOTASK tasks, Submissions, Appeals, Account activation) · Money (Wallets, Ledger, Withdrawals, Deposits & payments, Reports) · Growth (Referrals, Earner levels, Leaderboard, Marketplace, Broadcasts) · Settings (Task settings, Platforms & prices, Payment settings, Maintenance, My account) |
 
 Pages without their own tab light up the closest one (e.g. Tasks and My work → Jobs, Bank account → Wallet, Referrals → Profile). Layout by width:
 
@@ -60,13 +60,39 @@ The public, auth, document and market layouts keep a simple header with links on
 - **Profile** (`account.php`): profile header, menu groups (account, earning, help and legal) and Sign out, then the existing profile, password, devices and close-account forms.
 - **Activation**: price block for the one-time fee; activated users see their activation date.
 
+## Auth pages (step 3)
+
+`shared/views/layouts/auth.php` serves login, register, forgot, reset, verify and done on every portal; routes, field names, action URLs, CSRF, the honeypot/form stamp, rate limiting and session logic are unchanged.
+
+- **Sign in / Create account switch** (`.auth-tabs`) at the top of the earner and advertiser login and register cards (links to `login.php` / `register.php`). Staff (reviewer, admin) sign-in has no switch and keeps "Staff access".
+- **Password strength guidance** on register and reset: `.pw-meter` under the password (bar, label Too short / Weak / Fair / Good / Strong, chips for 12+ characters, upper and lower case, a number, a symbol) and a "Passwords match" line under the confirmation, driven by `initPasswordStrength()` in `ui.js` from `data-pw-meter` / `data-pw-confirm` / `data-pw-min`. Guidance only: the server rule (12–72 characters) still decides; nothing is sent while typing. Hidden without JavaScript.
+- **Friendly errors**: the route's message is shown unchanged in an `.auth-alert` card (`role="alert"`, `id="auth-error"`) under a plain heading ("We could not sign you in", "We could not create your account", …); the field the message is about gets `aria-invalid="true"` and `aria-describedby="auth-error"` (wrong email/password marks both).
+- Show/hide password is the existing `ui.js` toggle.
+- **Welcome / landing** (`shared/views/layouts/public.php`): on the main site, signed-out visitors get two role cards under the hero, "I want to earn" (earner register / sign in) and "I want to advertise" (advertiser register / sign in); feature cards use Lucide icons instead of 01/02/03.
+
+## Advertiser screens (step 4)
+
+- **Overview** (`shared/routes/advertiser-dashboard-view.php`, included by `dashboard.php` for advertisers): greeting, balance card (wallet available, in campaign escrow, spent on campaigns, on hold when non-zero) with Create campaign and Top up, a "proofs waiting" notice, campaign performance (live, open, completed actions, to review from `Campaigns::advertiserStats`), up to four open campaigns as cards, shortcuts (Campaigns, Create, Jobs, Top up, Marketplace, My products, Referrals, Approvals = `campaign-settings.php`) and wallet activity. No impressions/analytics widget: that data does not exist.
+- **Campaign card** `yolotask_campaign_card()` (`shared/routes/tasks-helpers.php`): platform initial, title, platform · task · #id, status pill, progress (approved + pending), Done / To review / Spent / Budget, price per task, end date and one action (Fund and submit for drafts, Review N when proofs wait, else Open).
+- **Campaigns** list: actions (Approval settings, New campaign), totals (live, to review, spent, in escrow, wallet), Open / Finished / All filter, cards in two columns on wide screens, same pager.
+- **Campaign detail**: lifecycle track Draft → Funded (awaiting approval / not approved) → Live (paused) → Finished, and a Configuration card (platform, task, price per task, earner gets, people wanted, budget, auto-approve hours, end date, created / funded / approved dates). Funding, pause/resume/cancel, submissions (approve / reject), instructions, appeals and funding history are unchanged.
+- **Create campaign** (`campaign-new.php`): the same single form, grouped into five fieldsets — Details (title, platform, custom app name, link) → Brief and requirements (instructions, proof) → Reward (task / custom task and price) → Budget (people, end date, cost preview) → Fund and review (summary, then "Save and review cost"; funding still happens on the campaign page). With JavaScript the form shows one step at a time with a stepper, Back / Continue, per-step browser validation and a jump to the first invalid step on submit; without JavaScript every step shows. Field names, validation attributes, the POST and the action URL are unchanged. There are no audience/country fields, so the spec's "target audience" step is the brief/requirements step.
+- **Wallet** (advertiser): balance card shows in campaign escrow and spent on campaigns, with Top up wallet and Campaigns. **Top-up** keeps its form.
+
+## Staff portals (step 5)
+
+- **Grouped sidebar**: on desktop (≥1024px) admin and reviewer get `yolotask_staff_sections()` sections in place of the short primary list (`body.has-staff-nav`, `.side-nav-section`); counts for withdrawals, campaign approvals, payment reviews and appeals (admin) or each queue (reviewer) reuse the in-page tab queries. Tablets keep the icon rail and phones the bottom bar; every page also stays reachable through the existing in-page section tabs, and the admin overview lists every page ("All admin pages", hidden on desktop where the sidebar shows them). The active link follows the current script (and the `users.php` role filter).
+- **Overview** (`shared/routes/staff-dashboard-view.php`): KPI cards (`.kpi`, link to their page) and a "Needs attention" queue list (`.queue-list`), plus the audit activity feed. Admin KPIs: user balances (`Wallet::totals`), task revenue (`system:revenue`), withdrawals to review / processing, payments to review, earners (new this week), advertisers, live campaigns (paused, awaiting approval), pending proofs (stale). Queues: withdrawals, campaign approvals, payment review, task appeals, job appeals, flagged referrals, suspended accounts; a Maintenance ON/off pill links to the maintenance page. Reviewer KPIs: open appeals, job appeals, stale proofs, YOLOTASK jobs, decided today, last 30 days. Platform revenue totals, reserved campaign funds across all advertisers, referral liabilities and risk signals from the spec are not shown: there is no existing query for them.
+- **Dense data**: on admin/reviewer pages tables use 9px/12px cells, tabular numbers, sticky headers and zebra rows; `.user-list` rows join into one bordered, zebra-striped list from 720px; approve/reject rows align at 42px.
+- There is no audit-log page and no support/tickets page, so the sidebar has no link for them (the overview's activity feed reads `audit_log`).
+
 ## Accessibility and responsive behaviour
 
 Skip link, semantic headings (the page `<h1>` stays in the DOM; on tablet/desktop it is visually hidden because the header shows the title), visible focus rings, 44px touch targets, `aria-current` on active nav items and steps, live regions for toasts, native `<dialog>` handling, reduced-motion and forced-colors styles, no horizontal overflow at 320px. Verify at 320, 375, 768, 1024 and 1280px.
 
 ## Verification
 
-Run `bash scripts/build-assets.sh`, `bash tests/smoke/premium-ui.sh`, every `php tests/smoke/*.php`, `git diff --check` and `php -l` on changed PHP before deployment. After deploying, check the earner and advertiser sign-in, dashboard, wallet and withdraw pages on a phone and a desktop, confirm all linked CSS/JS return 200, and that the maintenance page and tester banner still show.
+Run `bash scripts/build-assets.sh`, `bash tests/smoke/premium-ui.sh`, every `php tests/smoke/*.php`, `git diff --check` and `php -l` on changed PHP before deployment. After deploying, check the earner and advertiser sign-in, dashboard, wallet and withdraw pages, the advertiser campaigns and create flow, and the admin and reviewer overviews on a phone and a desktop, confirm all linked CSS/JS return 200, and that the maintenance page and tester banner still show.
 
 ## Marketplace layer
 
