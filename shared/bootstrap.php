@@ -154,6 +154,36 @@ function yolotask_nav_icon(string $id): string
         'bag'       => '<path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9zM9 8V6a3 3 0 0 1 6 0v2"/>',
         'briefcase' => '<path d="M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
         'rocket'    => '<path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2M14 4c3.5-1 6-.5 6-.5s.5 2.5-.5 6L13 16l-5-5zM9 11H5l3-4h4M13 15v4l4-3v-4"/>',
+        // YOLOTASK 2027 additions (Lucide-style, 24px grid, 2px stroke)
+        'plus'      => '<path d="M12 5v14M5 12h14"/>',
+        'plus-circle' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+        'chevron-right' => '<path d="m9 6 6 6-6 6"/>',
+        'chevron-left' => '<path d="m15 6-6 6 6 6"/>',
+        'arrow-up-right' => '<path d="M7 17 17 7M8 7h9v9"/>',
+        'arrow-down-left' => '<path d="M17 7 7 17M16 17H7V8"/>',
+        'bank'      => '<path d="M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',
+        'card'      => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+        'trophy'    => '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+        'layers'    => '<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/>',
+        'calendar'  => '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+        'clock'     => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        'check-circle' => '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+        'x-circle'  => '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
+        'info'      => '<circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/>',
+        'help'      => '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+        'lock'      => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        'gift'      => '<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v7h14v-7M12 8v12M12 8S10.5 4 8.5 4a2 2 0 0 0 0 4M12 8s1.5-4 3.5-4a2 2 0 0 1 0 4"/>',
+        'upload'    => '<path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+        'file'      => '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5"/>',
+        'search'    => '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+        'users'     => '<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4.5-6.5"/>',
+        'link'      => '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+        'zap'       => '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+        'store'     => '<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',
+        'receipt'   => '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+        'eye'       => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+        'settings'  => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+        'mail'      => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
     ];
 
     $path = $paths[$id] ?? $paths['home'];
@@ -258,24 +288,58 @@ function yolotask_activation_gate(PDO $pdo, array $user): void
     exit;
 }
 
-/** Bottom-dock / header navigation for signed-in portals. */
+/**
+ * Navigation for signed-in portals (YOLOTASK 2027).
+ * 'group' => 'primary' items form the phone bottom bar and the top of the
+ * desktop sidebar; 'more' items are listed under "More" in the desktop
+ * sidebar and stay reachable on phones from Profile and dashboard shortcuts.
+ * Earner bottom bar: Home, Jobs, Market, Wallet, Profile.
+ * Advertiser bottom bar: Overview, Campaigns, Create, Wallet, Profile.
+ */
 function yolotask_portal_nav(string $active): array
 {
     $role = yolotask_role();
-    $items = [['key' => 'home', 'label' => 'Home', 'url' => 'dashboard.php', 'icon' => 'home']];
-    if ($role === 'admin') $items[] = ['key' => 'users', 'label' => 'Users', 'url' => 'users.php', 'icon' => 'user-plus'];
-    if ($role === 'admin') $items[] = ['key' => 'market', 'label' => 'Tasks', 'url' => 'campaigns.php', 'icon' => 'megaphone'];
-    if ($role === 'admin') $items[] = ['key' => 'money', 'label' => 'Money', 'url' => 'wallets.php', 'icon' => 'wallet'];
-    if ($role === 'earner') $items[] = ['key' => 'tasks', 'label' => 'Tasks', 'url' => 'tasks.php', 'icon' => 'tasks'];
-    if ($role === 'earner') $items[] = ['key' => 'jobs', 'label' => 'Jobs', 'url' => 'jobs.php', 'icon' => 'briefcase']; // migration 0023
-    if ($role === 'earner') $items[] = ['key' => 'submissions', 'label' => 'My work', 'url' => 'submissions.php', 'icon' => 'inbox'];
-    if ($role === 'advertiser') $items[] = ['key' => 'campaigns', 'label' => 'Campaigns', 'url' => 'campaigns.php', 'icon' => 'megaphone'];
-    if ($role === 'advertiser') $items[] = ['key' => 'jobs', 'label' => 'Jobs', 'url' => 'jobs.php', 'icon' => 'briefcase']; // migration 0023
-    if (in_array($role, ['earner', 'advertiser'], true)) $items[] = ['key' => 'wallet', 'label' => 'Wallet', 'url' => 'wallet.php', 'icon' => 'wallet'];
-    if ($role === 'reviewer') $items[] = ['key' => 'appeals', 'label' => 'Appeals', 'url' => 'appeals.php', 'icon' => 'shield'];
-    if ($role === 'reviewer') $items[] = ['key' => 'stale', 'label' => 'Stale', 'url' => 'stale.php', 'icon' => 'inbox'];
-    $items[] = ['key' => 'account', 'label' => 'Account', 'url' => 'account.php', 'icon' => 'user'];
-    foreach ($items as &$item) $item['active'] = $item['key'] === $active;
+    $items = [['key' => 'home', 'label' => $role === 'advertiser' ? 'Overview' : 'Home', 'url' => 'dashboard.php', 'icon' => 'home', 'group' => 'primary']];
+    if ($role === 'admin') $items[] = ['key' => 'users', 'label' => 'Users', 'url' => 'users.php', 'icon' => 'user-plus', 'group' => 'primary'];
+    if ($role === 'admin') $items[] = ['key' => 'market', 'label' => 'Tasks', 'url' => 'campaigns.php', 'icon' => 'megaphone', 'group' => 'primary'];
+    if ($role === 'admin') $items[] = ['key' => 'money', 'label' => 'Money', 'url' => 'wallets.php', 'icon' => 'wallet', 'group' => 'primary'];
+    if ($role === 'earner') $items[] = ['key' => 'jobs', 'label' => 'Jobs', 'url' => 'jobs.php', 'icon' => 'briefcase', 'group' => 'primary']; // migration 0023
+    if ($role === 'earner') $items[] = ['key' => 'marketplace', 'label' => 'Market', 'url' => 'marketplace.php', 'icon' => 'bag', 'group' => 'primary']; // migration 0022
+    if ($role === 'earner') $items[] = ['key' => 'tasks', 'label' => 'Tasks', 'url' => 'tasks.php', 'icon' => 'tasks', 'group' => 'more'];
+    if ($role === 'earner') $items[] = ['key' => 'submissions', 'label' => 'My work', 'url' => 'submissions.php', 'icon' => 'inbox', 'group' => 'more'];
+    if ($role === 'advertiser') $items[] = ['key' => 'campaigns', 'label' => 'Campaigns', 'url' => 'campaigns.php', 'icon' => 'megaphone', 'group' => 'primary'];
+    if ($role === 'advertiser') $items[] = ['key' => 'create', 'label' => 'Create', 'url' => 'campaign-new.php', 'icon' => 'plus-circle', 'group' => 'primary'];
+    if ($role === 'advertiser') $items[] = ['key' => 'jobs', 'label' => 'Jobs', 'url' => 'jobs.php', 'icon' => 'briefcase', 'group' => 'more']; // migration 0023
+    if (in_array($role, ['earner', 'advertiser'], true)) $items[] = ['key' => 'wallet', 'label' => 'Wallet', 'url' => 'wallet.php', 'icon' => 'wallet', 'group' => 'primary'];
+    if ($role === 'reviewer') $items[] = ['key' => 'appeals', 'label' => 'Appeals', 'url' => 'appeals.php', 'icon' => 'shield', 'group' => 'primary'];
+    if ($role === 'reviewer') $items[] = ['key' => 'stale', 'label' => 'Stale', 'url' => 'stale.php', 'icon' => 'inbox', 'group' => 'primary'];
+    $items[] = ['key' => 'account', 'label' => in_array($role, ['earner', 'advertiser'], true) ? 'Profile' : 'Account', 'url' => 'account.php', 'icon' => 'user', 'group' => 'primary'];
+    if ($role === 'advertiser') $items[] = ['key' => 'marketplace', 'label' => 'Marketplace', 'url' => 'marketplace.php', 'icon' => 'bag', 'group' => 'more'];
+    if (in_array($role, ['earner', 'advertiser'], true)) {
+        $items[] = ['key' => 'referrals', 'label' => 'Referrals', 'url' => 'referrals.php', 'icon' => 'gift', 'group' => 'more'];
+        $items[] = ['key' => 'notifications', 'label' => 'Notifications', 'url' => 'notifications.php', 'icon' => 'bell', 'group' => 'more'];
+    }
+    if ($role === 'earner') {
+        $items[] = ['key' => 'leaderboard', 'label' => 'Leaderboard', 'url' => 'leaderboard.php', 'icon' => 'trophy', 'group' => 'more'];
+        $items[] = ['key' => 'levels', 'label' => 'Levels', 'url' => 'levels.php', 'icon' => 'sparkle', 'group' => 'more'];
+    }
+    if (in_array($role, ['earner', 'advertiser'], true)) {
+        $items[] = ['key' => 'my-products', 'label' => 'My products', 'url' => 'my-products.php', 'icon' => 'store', 'group' => 'more'];
+        $items[] = ['key' => 'my-sales', 'label' => 'My sales', 'url' => 'my-sales.php', 'icon' => 'receipt', 'group' => 'more'];
+        $items[] = ['key' => 'bank', 'label' => 'Bank account', 'url' => 'bank-account.php', 'icon' => 'bank', 'group' => 'more'];
+    }
+    if ($role === 'advertiser') $items[] = ['key' => 'topup', 'label' => 'Top up', 'url' => 'topup.php', 'icon' => 'plus', 'group' => 'more'];
+    // Pages without their own primary tab light up the closest one in the bottom bar.
+    $primaryFor = [
+        'earner' => ['tasks' => 'jobs', 'submissions' => 'jobs', 'my-products' => 'marketplace', 'my-sales' => 'marketplace', 'bank' => 'wallet',
+            'referrals' => 'account', 'leaderboard' => 'home', 'levels' => 'home', 'activate' => 'home'],
+        'advertiser' => ['jobs' => 'campaigns', 'topup' => 'wallet', 'bank' => 'wallet', 'referrals' => 'account', 'marketplace' => 'account', 'my-products' => 'account', 'my-sales' => 'account'],
+    ][$role] ?? [];
+    $primaryActive = $primaryFor[$active] ?? $active;
+    foreach ($items as &$item) {
+        $item['active'] = $item['key'] === $active || ($item['group'] === 'primary' && $item['key'] === $primaryActive);
+    }
+    unset($item);
     return $items;
 }
 
