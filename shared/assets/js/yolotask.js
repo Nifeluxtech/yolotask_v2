@@ -5,33 +5,7 @@
 (function () {
   'use strict';
 
-  var THEME_KEY = 'yolo_theme';
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  /* ---------- Theme toggle ---------- */
-  function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-  }
-
-  function initTheme() {
-    var stored = null;
-    try { stored = localStorage.getItem(THEME_KEY); } catch (e) { /* private mode */ }
-    if (stored !== 'light' && stored !== 'dark') {
-      stored = 'dark';
-    }
-    applyTheme(stored);
-  }
-
-  function initThemeToggle() {
-    document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-        var next = current === 'light' ? 'dark' : 'light';
-        applyTheme(next);
-        try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
-      });
-    });
-  }
 
   /* ---------- Header scroll state ---------- */
   function initHeaderScroll() {
@@ -204,6 +178,34 @@
     });
   }
 
+  /* ---------- Show / hide password (presentation only; the input keeps its name and type on submit) ---------- */
+  var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 8 10 8a18 18 0 0 1-2.2 3.2M6.6 6.6A17.6 17.6 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M3 3l18 18M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  function initPasswordToggles() {
+    document.querySelectorAll('.field input[type="password"]').forEach(function (input) {
+      if (input.hidden || input.closest('.pw-wrap')) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'pw-wrap';
+      input.parentNode.insertBefore(wrap, input);
+      wrap.appendChild(input);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pw-toggle';
+      btn.setAttribute('aria-label', 'Show password');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = EYE;
+      btn.addEventListener('click', function () {
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        btn.innerHTML = show ? EYE_OFF : EYE;
+      });
+      if (input.form) input.form.addEventListener('submit', function () { input.type = 'password'; });
+      wrap.appendChild(btn);
+    });
+  }
+
   /* ---------- Active bottom nav ---------- */
   function initActiveNav() {
     if (document.querySelector('.bottom-nav a.active')) return; /* server already marked it */
@@ -307,8 +309,7 @@
 
   /* ---------- Boot ---------- */
   function boot() {
-    initTheme();
-    initThemeToggle();
+    initPasswordToggles();
     initHeaderScroll();
     initServerToasts();
     initPageTransitions();
@@ -327,7 +328,6 @@
 
   window.YT = {
     toast: showToast,
-    dismissToast: dismissToast,
-    applyTheme: applyTheme
+    dismissToast: dismissToast
   };
 })();
