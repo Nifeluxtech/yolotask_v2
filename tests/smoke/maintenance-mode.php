@@ -122,7 +122,7 @@ $check('ON: Retry-After follows the ETA (~7200s)', $retry > 7000 && $retry <= 72
 $check('ON: no-cache headers', str_contains($r['headers']['cache-control'][0] ?? '', 'no-store'));
 $check('ON: message is escaped', str_contains($r['body'], '&lt;script&gt;alert(1)&lt;/script&gt; Back soon &amp; stronger') && !str_contains($r['body'], '<script>alert(1)'));
 $check('ON: ETA line shown', str_contains($r['body'], 'We expect to be back by'));
-$check('ON: page uses the site stylesheet and theme toggle', str_contains($r['body'], 'assets/css/app.css') && str_contains($r['body'], 'data-theme-toggle'));
+$check('ON: page uses the site stylesheet (light only, no theme toggle)', str_contains($r['body'], 'assets/css/app.css') && !str_contains($r['body'], 'data-theme-toggle'));
 $check('ON: no links into gated pages', !preg_match('/href="[^"]+"/', str_replace(['href="/assets/', 'href=""'], ['', ''], $r['body'])));
 $check('ON: no session cookie', !isset($r['headers']['set-cookie']));
 foreach (['earner' => '/login.php', 'advertiser' => '/register.php', 'reviewer' => '/', 'main' => '/terms.php'] as $portal => $path) {

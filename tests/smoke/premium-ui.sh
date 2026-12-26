@@ -25,10 +25,14 @@ for role in "${roles[@]}"; do
   test -f "apps/${role}/public/error.php" || { echo "FAIL: $role has no branded error page" >&2; exit 1; }
 done
 
-for selector in '.site-header' '.bottom-nav' '.theme-toggle' '.toast' '.stat-card' '.card-glow' '.hero' '.auth-card' '.legal-doc'; do
+for selector in '.site-header' '.bottom-nav' '.app-sidebar' '.side-nav' '.toast' '.stat-card' '.card-glow' '.hero' '.auth-card' '.legal-doc' 'forced-colors' 'prefers-reduced-motion'; do
   grep -Fq "$selector" apps/main/public/assets/css/app.css || { echo "FAIL: missing UI selector $selector" >&2; exit 1; }
 done
-grep -Fq 'data-theme-toggle' shared/views/layouts/public.php shared/views/layouts/authenticated.php shared/views/layouts/auth.php || { echo "FAIL: theme toggle missing" >&2; exit 1; }
+# YOLOTASK 2027 is light only: no theme toggle, no stored theme, no dark default anywhere.
+if grep -rIl -E 'data-theme|theme-toggle|yolo_theme' shared/views shared/assets apps/*/public/assets/js apps/*/public/assets/css; then
+  echo "FAIL: dark theme / theme toggle markup is back (light only)" >&2; exit 1
+fi
+grep -Fq 'class="bottom-nav"' shared/views/layouts/authenticated.php && grep -Fq 'class="app-sidebar"' shared/views/layouts/authenticated.php || { echo "FAIL: signed-in shell needs the bottom bar and the sidebar" >&2; exit 1; }
 
 for role in earner advertiser; do
   grep -Fq "shared/routes/dashboard.php" "apps/${role}/public/dashboard.php" || { echo "FAIL: $role dashboard route missing" >&2; exit 1; }
@@ -44,6 +48,6 @@ fi
 
 echo "PASS: portal assets are built from shared/assets and in sync"
 echo "PASS: marketplace stylesheet is built, in sync and loaded by the marketplace pages"
-echo "PASS: header, bottom nav, theme toggle, toasts, cards and page components exist"
+echo "PASS: header, bottom bar, sidebar, toasts, cards and page components exist (light only, no theme toggle)"
 echo "PASS: auth pages, dashboards and error pages use the shared layouts"
 echo "PASS: no internal build language in user-facing views"
